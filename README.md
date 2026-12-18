@@ -1,4 +1,4 @@
-# <img src="public/dymomite.svg" width="44" height="44" align="middle" alt="" /> DYMOmite
+# <img src="public/dymomite.svg" width="40" height="40" align="top" alt="" /> DYMOmite
 
 Design and print matching **tube and cap labels** on a Mac. Type one label, make several copies, or import an Excel sheet to print a different label for each sample. One rectangular tube label and its round cap count as **one label**.
 
