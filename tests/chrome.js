@@ -54,10 +54,21 @@ async page => {
   await page.reload()
   await field('Cap 1').waitFor()
   await page.evaluate(() => document.fonts.ready)
+  equal(await text('tube'), [], 'Start with a blank tube')
+  equal(await text('cap'), [], 'Start with a blank cap')
+  check((await field('Cap 1').getAttribute('aria-placeholder')).includes('007'), 'Example is a placeholder')
+  check(await page.getByText('v1.0.2', { exact: true }).isVisible(), 'Version visible')
+  const example = async () => {
+    for (const [name, text] of Object.entries({ 'Line 1': 'pBRP007', 'Line 2': 'Prep A', 'Line 3': 'BRP', 'Cap 1': '007' })) {
+      await page.getByRole('textbox', { name, exact: true }).fill(text)
+    }
+  }
+  await example()
+  await field('Cap 1').blur()
   const original = await svg.innerHTML()
   const bounds = await shapeBounds()
-  equal(await text('tube'), ['pBRP007', 'Prep A', 'BRP'], 'Default tube')
-  equal(await text('cap'), ['007'], 'Default cap')
+  equal(await text('tube'), ['pBRP007', 'Prep A', 'BRP'], 'Example tube')
+  equal(await text('cap'), ['007'], 'Example cap')
   const capNote = page.getByText('Cap labels with multiple lines or more than 7 characters on any line may not print clearly.')
   check(await capNote.isVisible(), 'Cap printing guidance')
   const lastCap = await field('Cap 3').boundingBox()
@@ -98,6 +109,7 @@ async page => {
   equal(await styled('cap', italic), ['8'], 'Retain italics')
   await page.reload()
   await field('Cap 1').waitFor()
+  await example()
   equal(await page.getByRole('button', { name: /align/i }).count(), 0, 'No alignment controls')
   equal(await page.getByRole('textbox').evaluateAll(fields => fields.map(el => getComputedStyle(el).textAlign)),
     Array(6).fill('center'), 'Center all tube and cap fields')
@@ -234,6 +246,25 @@ async page => {
   await page.getByRole('dialog').getByRole('button', { name: 'Close batch' }).click()
   equal(await page.getByRole('table').count(), 0, 'Close workbook')
   equal(await text('cap'), ['123'], 'Closing the workbook keeps the manual label')
+  await page.reload()
+  // Matching text can leave the previous row's native Undo history active.
+  await click('Batch')
+  await load('public/DYMOmite-template.xlsx')
+  await click('Import batch')
+  await select('Cap 1', 2, 3)
+  await page.keyboard.type('8')
+  equal(await text('cap'), ['008'], 'Match the next cap')
+  await click('Next row')
+  await field('Cap 1').press('ControlOrMeta+z')
+  equal((await grid())[1][4], '008', 'Undo cannot edit a different sample')
+  await click('Previous row')
+  await select('Cap 1', 2, 3)
+  await page.keyboard.type('7')
+  equal(await text('cap'), ['007'], 'Match the original file')
+  await load('public/DYMOmite-template.xlsx')
+  await click('Replace batch')
+  await field('Cap 1').press('ControlOrMeta+z')
+  equal((await grid())[0][4], '007', 'Undo cannot edit a replacement workbook')
   await page.reload()
   return { chrome: page.context().browser().version(), capSizes, rowsCompared: actual.length, result: 'PASS' }
 }

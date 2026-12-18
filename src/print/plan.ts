@@ -7,6 +7,28 @@ export interface BatchPair {
   copy: number
 }
 
+export interface LabelRange { first: number; last: number }
+
+// Work in physical label numbers, never expanding the full workbook. Continue
+// just beyond the last confirmed transfer and wrap to any earlier gaps.
+export function nextRange(total: number, sent: LabelRange[]): LabelRange | undefined {
+  const ranges = [...sent].sort((a, b) => a.first - b.first)
+  function next(start: number) {
+    let first = start
+    let end = total
+    for (const range of ranges) {
+      if (range.last < first) continue
+      if (range.first > first) {
+        end = range.first - 1
+        break
+      }
+      first = range.last + 1
+    }
+    if (first <= end) return { first, last: Math.min(end, first + (maxBatchPairs - 1)) }
+  }
+  return next((sent.at(-1)?.last ?? 0) + 1) ?? next(1)
+}
+
 export function pairCount(count: number) {
   return count + (count === 1 ? ' label' : ' labels')
 }

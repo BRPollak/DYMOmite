@@ -4,7 +4,7 @@ Design and print matching **tube and cap labels** on a Mac. Type one label, make
 
 ## Download DYMOmite
 
-**[Download DYMOmite v1.01 for Mac (.dmg)](https://github.com/BRPollak/DYMOmite/releases/download/v1.01/DYMOmite-v1.01-macOS-arm64.dmg)** · [Release notes](https://github.com/BRPollak/DYMOmite/releases/tag/v1.01) · [SHA-256 checksum](https://github.com/BRPollak/DYMOmite/releases/download/v1.01/DYMOmite-v1.01-macOS-arm64.dmg.sha256)
+**[Download DYMOmite v1.0.2 for Mac (.dmg)](https://github.com/BRPollak/DYMOmite/releases/download/v1.0.2/DYMOmite-v1.0.2-macOS-arm64.dmg)** · [Release notes](https://github.com/BRPollak/DYMOmite/releases/tag/v1.0.2) · [SHA-256 checksum](https://github.com/BRPollak/DYMOmite/releases/download/v1.0.2/DYMOmite-v1.0.2-macOS-arm64.dmg.sha256)
 
 | What you need | Details |
 | --- | --- |
@@ -20,7 +20,7 @@ DYMOmite runs offline after installation. You don't need a GitHub account, a sep
 
 ## Install on Mac
 
-1. **Download** [DYMOmite-v1.01-macOS-arm64.dmg](https://github.com/BRPollak/DYMOmite/releases/download/v1.01/DYMOmite-v1.01-macOS-arm64.dmg). On the release page, choose the file ending in `.dmg` under **Assets**. You can skip the source code archives.
+1. **Download** [DYMOmite-v1.0.2-macOS-arm64.dmg](https://github.com/BRPollak/DYMOmite/releases/download/v1.0.2/DYMOmite-v1.0.2-macOS-arm64.dmg). On the release page, choose the file ending in `.dmg` under **Assets**. You can skip the source code archives.
 2. **Install.** Double-click the downloaded disk image and drag **DYMOmite.app** onto the **Applications** folder in the window that opens.
 3. **Open.** Eject the disk image in Finder. Open **Applications** and double-click **DYMOmite**.
 
@@ -29,7 +29,7 @@ DYMOmite runs offline after installation. You don't need a GitHub account, a sep
 > [!IMPORTANT]
 > The developer does not have a paid Apple Developer Program membership. DYMOmite has no Apple Developer ID signature and **has not been notarized by Apple**. macOS may say it cannot verify the developer or check the app for malicious software.
 >
-> Only continue if you trust the [official download](https://github.com/BRPollak/DYMOmite/releases/tag/v1.01) and are confident it hasn't been altered. If macOS says the app **will damage your computer** or **is damaged**, stop and do not override the warning.
+> Only continue if you trust the [official download](https://github.com/BRPollak/DYMOmite/releases/tag/v1.0.2) and are confident it hasn't been altered. If macOS says the app **will damage your computer** or **is damaged**, stop and do not override the warning.
 
 1. Try opening **DYMOmite** from Applications, then dismiss the verification warning.
 2. Go to **Apple menu → System Settings → Privacy & Security**. Scroll down to **Security**.
@@ -51,7 +51,7 @@ To test your own text, select **Current label** or **Row N** in the test window.
 
 ## Print a single label
 
-1. In **Single label**, replace the sample text or click **Clear** on either piece. Enter up to three lines each for the tube and cap. You can leave one piece blank.
+1. Open **Single label**. The fields start empty. Gray examples never print. Type or paste one line from one cell at a time. Enter up to three lines each for the tube and cap. You can leave one piece blank.
 2. Select text to make it **bold**, *italic* or underlined using the toolbar or **⌘B**, **⌘I** and **⌘U**. With no selection, the buttons format the whole tube or cap.
 3. **Auto** starts at 12 pt and shrinks the text to fit. Enter a point size for manual control or click **Auto** to restore fitting. The live preview shows the print sizes. Resolve any clipping warnings before printing.
 4. Choose **Review and print label**. **Copies** starts at 1. Enter up to 100 copies, inspect the proof and confirm when the printer is ready.
@@ -61,7 +61,7 @@ To test your own text, select **Current label** or **Row N** in the test window.
 
 ## Prepare an Excel batch
 
-Choose **Batch → Download Excel batch template** or [download the Excel template here](https://github.com/BRPollak/DYMOmite/raw/v1.01/public/DYMOmite-template.xlsx). Replace the example rows with your samples. Keep the worksheet named `Labels` and these headers in row 1.
+Choose **Batch → Download Excel batch template** or [download the Excel template here](https://github.com/BRPollak/DYMOmite/raw/v1.0.2/public/DYMOmite-template.xlsx). Replace the example rows with your samples. Keep the worksheet named `Labels` and these headers in row 1.
 
 | Line 1 | Line 2 | Line 3 | Cap 1 | Cap 2 | Cap 3 | Copies |
 | --- | --- | --- | --- | --- | --- | ---: |
@@ -77,16 +77,24 @@ The example makes three labels in order — **007, 007, 008**. The final cap has
 
 ![The imported two-row workbook with three labels and the first row selected](docs/images/batch.png)
 
+**Check the import warnings.** Hidden rows count toward your print total. Formula cells use the result saved in the workbook, which may be outdated. Check the flagged rows and tick the confirmation box to include them. If you want to leave out hidden rows, remove them from a copy of your sheet and import that copy.
+
+**Duplicate cap IDs** are flagged when two rows share the same first populated cap line. The comparison ignores spaces at the ends and preserves leading zeros and capitalization. Intentional repeats can still print. Multiple copies of one row are fine.
+
 Click a row or use the arrows to review it. Text edits and formatting applied to a selection affect only that row and its copies. Whole-label formatting and size settings apply to the corresponding piece across all rows. Click the warning count to move between flagged rows.
+
+Use **⌘Z** while editing the current row. Switching rows resets Undo. **Edited** beside the filename means quitting will prompt you before discarding changes.
 
 Switching between **Single label** and **Batch** keeps your manual label and workbook separate. To discard the imported batch and its edits, click **×** in the batch header and confirm **Close batch**.
 
 ## Print a batch
 
 1. Choose **Review and print batch**. Without a workbook, set **Copies** for the manual label. It starts at 3 in Batch mode.
-2. For Excel, check **First label** and **Last label** in the [batch review](docs/images/review.png). These numbers count physical labels after expanding copies. In the example, labels 2–3 are the second `007` and the `008`. Use consecutive ranges for runs longer than **100 labels**.
+2. For Excel, check **First label** and **Last label** in the [batch review](docs/images/review.png). These numbers count physical labels after expanding copies. In the example, labels 2–3 are the second `007` and the `008`. For a larger workbook the first review selects labels 1–100.
 3. Inspect the proofs, check the quantity and confirm. For one label, choose **Print 1 label**. Otherwise, choose **Print first label**. It prints the first label in the selected range and counts toward the total.
 4. Leave it attached and check the alignment. After the automatic printer check, confirm again and choose **Print remaining N labels**. Wait until the last label reaches the tear bar before tearing.
+
+For workbooks over **100 labels**, choose **Next batch** to review up to 100 more unsubmitted labels. A run can end partway through the copies of a row. After the end of the workbook, the app offers earlier skipped ranges. Check each range before confirming. Closing or replacing the workbook clears this history.
 
 ### Stop and resume
 
@@ -132,9 +140,9 @@ Lay the strip flat. In **Test print → [Adjust roll settings](docs/images/setti
 
 Choose **Apply settings**, then print a few **Calibration** labels without tearing the strip. Check that the text stays centered from one label to the next.
 
-**Restore photo settings** loads the estimated Andwin defaults. **Use Mac template** loads [alternate measurements](docs/labelwriter-450-turbo.md#calibrating-the-roll). Both presets replace all six fields, including the tube and cap centers.
+**Restore defaults** loads the estimated Andwin defaults. **Use Mac template** loads [alternate measurements](docs/labelwriter-450-turbo.md#calibrating-the-roll). Both presets replace all six fields, including the tube and cap centers.
 
-Single labels and batches share the applied settings. **Write down your working values before quitting.** The app restores the Andwin defaults at startup.
+Single labels and batches share the applied settings. DYMOmite remembers the six measurements on this Mac after you quit. To reset them, choose **Restore defaults** and then **Apply settings**.
 
 ## Troubleshooting
 
@@ -150,8 +158,8 @@ For help, [report a problem on GitHub](https://github.com/BRPollak/DYMOmite/issu
 
 ## Privacy, updates and removal
 
-- **Your work stays on your Mac.** DYMOmite reads workbooks locally and leaves the original file unchanged. Label edits, imported batches and roll adjustments last only for the current session. Keep your source workbook and record any settings you need.
-- **Update** by quitting DYMOmite, opening the [latest Mac download](https://github.com/BRPollak/DYMOmite/releases/latest) and replacing the app in Applications when Finder asks.
+- **Your work stays on your Mac.** DYMOmite reads workbooks locally and leaves the original file unchanged. Label edits, imported batches and submission history last only for the current session. Only the six applied roll measurements are saved as preferences. Keep your source workbook.
+- **Update** by quitting DYMOmite, opening the [latest Mac download](https://github.com/BRPollak/DYMOmite/releases/latest) and replacing the app in Applications when Finder asks. The version appears next to the app name in the upper-left corner.
 - **Uninstall** by quitting DYMOmite and moving it from Applications to the Trash. Keep your Excel files separately.
 
 [Release notes and previous downloads](https://github.com/BRPollak/DYMOmite/releases) · [MIT license](LICENSE)

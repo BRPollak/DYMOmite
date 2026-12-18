@@ -9,6 +9,7 @@
   line-height: 1.5;
 }
 .print-tip svg { color: var(--active); }
+.next-batch { margin-left: auto; white-space: nowrap; color: var(--active); font-weight: 620; }
 .printer-panel { padding: 17px var(--padding); gap: 12px; flex-wrap: wrap; }
 .printer-panel > svg { color: var(--orange); }
 .printer-info { min-width: 210px; flex: 1; font-size: 14px; }

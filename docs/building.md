@@ -21,7 +21,7 @@ npm run desktop:dist
 
 This type-checks the renderer and desktop code, builds the assets and main process, compiles the native helper for arm64 and produces an ad hoc signed application. Electron Builder makes the disk image in `release/` without publishing or notarizing it. The checksum script writes a companion `.dmg.sha256`. For a quick app-only build, use `npm run desktop:pack`.
 
-The packaged app uses a temporary loopback port and per-launch session key, with the renderer isolated from Node. The shared printer handler validates the origin, ticket and raster. The native helper runs from the app's Resources directory. No helper is built at runtime. All print confirmations stay in the existing review flow.
+The packaged app uses a temporary loopback port and per-launch session key, with the renderer isolated from Node. The shared printer handler validates the origin, ticket and raster. The native helper runs from the app's Resources directory. No helper is built at runtime. All print confirmations stay in the existing review flow. The sandboxed preload exposes two calibration functions. The main process validates and saves only six measurements in `roll.json` in the app’s user data directory.
 
 ## Verify the artifacts
 

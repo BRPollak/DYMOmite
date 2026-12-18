@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { duplicateCaps } from './workbook'
 import {
   ChevronLeft, ChevronRight, CircleAlert, FileSpreadsheet, TriangleAlert, X,
 } from 'lucide-react'
@@ -11,11 +12,13 @@ export interface Proposal {
   file: string
   rows: LabelRow[]
   errors: Issue[]
+  warnings?: Issue[]
 }
 
 interface GridProps {
   rows: LabelRow[]
   layouts: PairLayout[]
+  duplicates: Map<number, Issue>
   selected?: number
   onSelect?: (index: number) => void
 }
@@ -25,14 +28,15 @@ function counts(rows: LabelRow[]) {
   return `${rows.length} ${rows.length === 1 ? 'row' : 'rows'} · ${pairCount(total)}`
 }
 
-export function issuesFor(layout: PairLayout, row: LabelRow): Issue[] {
+export function issuesFor(layout: PairLayout, row: LabelRow, duplicates: Map<number, Issue>): Issue[] {
   if (!layout.tube.points && !layout.cap.points) {
     return [{ row: row.row, field: 'Copies', code: 'blank', message: 'Add tube or cap text to this row.' }]
   }
-  return [...layout.tube.issues, ...layout.cap.issues]
+  const duplicate = duplicates.get(row.row)
+  return [...layout.tube.issues, ...layout.cap.issues, ...(duplicate ? [duplicate] : [])]
 }
 
-function Grid({ rows, layouts, selected, onSelect }: GridProps) {
+function Grid({ rows, layouts, selected, onSelect, duplicates }: GridProps) {
   const active = useRef<HTMLTableRowElement>(null)
   useEffect(() => {
     active.current?.scrollIntoView({ block: 'nearest' })
@@ -45,7 +49,7 @@ function Grid({ rows, layouts, selected, onSelect }: GridProps) {
       </tr></thead>
       <tbody>
         {rows.map((row, index) => {
-          const issues = issuesFor(layouts[index], row)
+          const issues = issuesFor(layouts[index], row, duplicates)
           const current = selected === index
           return <tr key={row.row} aria-current={current || undefined} ref={current ? active : null}
             onClick={onSelect ? () => onSelect(index) : undefined}>
@@ -70,7 +74,7 @@ function Grid({ rows, layouts, selected, onSelect }: GridProps) {
 function IssueList({ issues, error }: { issues: Issue[]; error?: boolean }) {
   return <div className={error ? 'issue-list errors' : 'issue-list'} role="alert">
     <strong>{error ? <CircleAlert size={16} /> : <TriangleAlert size={16} />}
-      {error ? 'Fix in Excel and choose the file again' : 'Check text size in the editor'}
+      {error ? 'Fix in Excel and choose the file again' : 'Check these rows before importing'}
     </strong>
     {issues.map(({ row, field, message }, i) => <p key={i}><b>Row {row} · {field}</b> — {message}</p>)}
   </div>
@@ -88,8 +92,10 @@ interface ImportReviewProps {
 export function ImportReview({ proposal, layouts, batch, onCancel, onChoose, onImport }: ImportReviewProps) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
-  const { file, rows, errors } = proposal
-  const warnings = layouts.flatMap((layout, i) => issuesFor(layout, rows[i]))
+  const { file, rows, errors, warnings: excelWarnings = [] } = proposal
+  const [confirmed, setConfirmed] = useState(false)
+  const duplicates = useMemo(() => duplicateCaps(rows), [rows])
+  const warnings = [...excelWarnings, ...layouts.flatMap((layout, i) => issuesFor(layout, rows[i], duplicates))]
   const blocked = errors.length > 0
   return <dialog className="modal panel" ref={ref} aria-labelledby="review-title" onCancel={onCancel}>
     <div className="modal-head row">
@@ -104,7 +110,7 @@ export function ImportReview({ proposal, layouts, batch, onCancel, onChoose, onI
     <div className="review-body">
       {blocked && <IssueList issues={errors} error />}
       {!!warnings.length && <IssueList issues={warnings} />}
-      {!!rows.length && <Grid rows={rows} layouts={layouts} />}
+      {!!rows.length && <Grid rows={rows} layouts={layouts} duplicates={duplicates} />}
     </div>
     <p className="review-note">
       {blocked ? 'Nothing has been replaced.' : batch ?
@@ -112,10 +118,15 @@ export function ImportReview({ proposal, layouts, batch, onCancel, onChoose, onI
         'The batch uses your whole-label settings and keeps your single label separate.'}
       {' '}The workbook stays unchanged.
     </p>
+    {!blocked && !!excelWarnings.length && <label className="import-confirm">
+      <input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />
+      I checked the flagged Excel rows and want to include them as shown.
+    </label>}
     <div className="modal-actions row">
       <button className="button secondary" onClick={onCancel}>Cancel</button>
       {blocked ? <button className="button primary" onClick={onChoose}>Choose another file</button>
-        : <button className="button primary" onClick={onImport}>{batch ? 'Replace batch' : 'Import batch'}</button>}
+        : <button className="button primary" disabled={!!excelWarnings.length && !confirmed}
+          onClick={onImport}>{batch ? 'Replace batch' : 'Import batch'}</button>}
     </div>
     <Footer />
   </dialog>
@@ -128,8 +139,8 @@ interface BatchProps extends GridProps {
   file: string
 }
 
-export function Batch({ rows, layouts, file, selected, onSelect, onClose }: BatchProps) {
-  const flagged = layouts.flatMap((layout, i) => issuesFor(layout, rows[i]).length ? [i] : [])
+export function Batch({ rows, layouts, file, selected, onSelect, onClose, duplicates }: BatchProps) {
+  const flagged = layouts.flatMap((layout, i) => issuesFor(layout, rows[i], duplicates).length ? [i] : [])
   return <section className="panel batch-panel" aria-label="Batch review">
     <div className="batch-head row">
       <h2 title={file}><FileSpreadsheet />Batch</h2>
@@ -148,6 +159,6 @@ export function Batch({ rows, layouts, file, selected, onSelect, onClose }: Batc
         <button aria-label="Close batch" title="Close batch" onClick={onClose}><X /></button>
       </div>
     </div>
-    <Grid rows={rows} layouts={layouts} selected={selected} onSelect={onSelect} />
+    <Grid rows={rows} layouts={layouts} duplicates={duplicates} selected={selected} onSelect={onSelect} />
   </section>
 }

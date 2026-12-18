@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { textRuns, type SelectionRange } from './formatting'
 import { pieceFor, type Emphasis, type FieldName, type Mark } from './model'
 
@@ -45,9 +45,15 @@ interface FieldProps {
 }
 
 const shortcuts: Record<string, Mark> = { b: 'bold', i: 'italic', u: 'underline' }
+const examples: Record<FieldName, string> = {
+  'Line 1': 'e.g. pBRP007', 'Line 2': 'e.g. Prep A', 'Line 3': 'e.g. BRP',
+  'Cap 1': 'e.g. 007', 'Cap 2': 'e.g. A', 'Cap 3': 'e.g. BRP',
+}
+const multipleCells = /[\r\n\t\u2028\u2029]/
 
 export function TextField({ field, text, problem, style, formatting, onEdit, onToggle }: FieldProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const [rejected, setRejected] = useState(0)
   // Let the browser own the editable nodes while typing. Rebuild only when
   // run boundaries change, restoring the selection even for backwards drags.
   useLayoutEffect(() => {
@@ -74,13 +80,26 @@ export function TextField({ field, text, problem, style, formatting, onEdit, onT
     })
   })
 
-  return <div className={'field row' + (problem ? ' flagged' : '')}
+  return <div className={'field row' + (problem || rejected ? ' flagged' : '')}
     onClick={event => { if (!ref.current?.contains(event.target as Node)) ref.current?.focus() }}>
     <span>{field}</span>
     <div ref={ref} contentEditable="plaintext-only" role="textbox" className="field-text"
       data-field={field} aria-label={field} spellCheck={false} aria-multiline="false"
       aria-describedby={problem ? 'warnings' : pieceFor(field) === 'cap' ? 'cap-note' : undefined}
-      aria-placeholder={field === 'Cap 1' ? 'Enter cap ID' : 'Enter text'}
+      aria-placeholder={examples[field]}
+      onPaste={event => {
+        if (multipleCells.test(event.clipboardData.getData('text/plain'))) {
+          event.preventDefault()
+          setRejected(n => n + 1)
+        }
+      }}
+      onDrop={event => {
+        if (multipleCells.test(event.dataTransfer.getData('text/plain'))) {
+          event.preventDefault()
+          setRejected(n => n + 1)
+        }
+      }}
+      onBlur={() => setRejected(0)}
       onKeyDown={event => {
         if (event.nativeEvent.isComposing) return
         if (event.key === 'Enter') event.preventDefault()
@@ -92,8 +111,18 @@ export function TextField({ field, text, problem, style, formatting, onEdit, onT
       }}
       onInput={event => {
         const root = event.currentTarget
-        const value = root.textContent!.replace(/[\r\n]/g, '')
+        const value = root.textContent!
+        // Also cover native insertion methods that don't emit a paste event.
+        // Re-render the unchanged value instead of joining sample IDs.
+        if (multipleCells.test(value) || root.querySelector('div, p')) {
+          setRejected(n => n + 1)
+          return
+        }
+        setRejected(0)
         onEdit(value, Math.min(offsets(root)?.focus ?? value.length, value.length))
       }} />
+    {!!rejected && <span role="alert" className="paste-error">
+      Paste one cell or line at a time. Use Batch for multiple samples.
+    </span>}
   </div>
 }

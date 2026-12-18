@@ -3,7 +3,7 @@ import { capFields, emptyRows, hasLabelText, textFields, tubeFields, type Issue,
 
 const headers = [...textFields, 'Copies'] as const
 type Header = (typeof headers)[number]
-type ImportResult = { rows: LabelRow[]; errors: Issue[] }
+type ImportResult = { rows: LabelRow[]; errors: Issue[]; warnings?: Issue[] }
 
 // A null result means the displayed value can't be recovered reliably.
 // In particular, don't mistake a formula with no cached result for a blank cell.
@@ -34,6 +34,7 @@ function readValue(cell: ExcelJS.Cell, field: Header): string | null {
 export async function importExcel(data: ArrayBuffer): Promise<ImportResult> {
   const rows: LabelRow[] = []
   const errors: Issue[] = []
+  const warnings: Issue[] = []
   const workbook = new ExcelJS.Workbook()
   try {
     await workbook.xlsx.load(data)
@@ -77,10 +78,13 @@ export async function importExcel(data: ArrayBuffer): Promise<ImportResult> {
   sheet.eachRow((source, row) => {
     if (row === 1) return
     const before = errors.length
+    const formulas: Header[] = []
     function read(field: Header) {
       const column = columns.get(field)
       if (column === undefined) return '' // Optional Cap 2 or Cap 3.
-      const value = readValue(source.getCell(column), field)
+      const cell = source.getCell(column)
+      if (cell.type === ExcelJS.ValueType.Formula) formulas.push(field)
+      const value = readValue(cell, field)
       if (value == null) {
         const message = field === 'Copies'
           ? 'Use an unmerged cell with a whole number, or leave it blank.'
@@ -88,7 +92,7 @@ export async function importExcel(data: ArrayBuffer): Promise<ImportResult> {
         errors.push({ row, field, message })
         return ''
       }
-      if (/[\r\n]/.test(value)) {
+      if (/[\r\n\t\u2028\u2029]/.test(value)) {
         errors.push({ row, field, message: 'Use a separate field for each line of text.' })
       }
       return value
@@ -119,10 +123,17 @@ export async function importExcel(data: ArrayBuffer): Promise<ImportResult> {
       return
     }
     total += copies
+    if (source.hidden) {
+      warnings.push({ row, field: 'Hidden row', message: 'This row is hidden in Excel and will be included.' })
+    }
+    if (formulas.length) {
+      warnings.push({ row, field: formulas.join(', '),
+        message: 'Formula results are saved values and may be outdated. Verify them or paste values in Excel.' })
+    }
     rows.push({ row, lines, cap, copies })
   })
   if (!rows.length && !errors.length) {
     errors.push({ row: 2, field: 'Labels', message: 'Enter tube or cap text below the headers.' })
   }
-  return { rows, errors }
+  return warnings.length ? { rows, errors, warnings } : { rows, errors }
 }

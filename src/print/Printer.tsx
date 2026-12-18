@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronRight, Info, Printer as PrinterIcon, SlidersHorizontal } from 'lucide-react'
 import { BatchReview } from './BatchReview'
 import { PrintImage, Review, type BatchStep, type ReviewProps } from './Review'
-import { pairCount, workbookError } from './plan'
+import { nextRange, pairCount, workbookError, type LabelRange } from './plan'
+import { maxBatchPairs } from './raster'
+import { loadRoll, saveRoll } from './settings'
 import type { LabelRow, Styles } from '../model'
 import { requestPrinter, type PrinterState } from './connect'
 import { renderProof, type Proof } from './render'
@@ -25,14 +27,25 @@ interface PrinterProps {
   styles: Styles
   reading: boolean
   batch: boolean
+  importId: number
 }
 
-export function Printer({ rows, selected, file, styles, reading, batch }: PrinterProps) {
+export function Printer({ rows, selected, file, styles, reading, batch, importId }: PrinterProps) {
   const [printer, setPrinter] = useState<PrinterState | null>(null)
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const [review, setReview] = useState<ReviewMode | null>(null)
-  const [roll, setRoll] = useState(andwinRoll)
+  const [roll, setRoll] = useState(loadRoll)
+  // A null history indicates an uncertain USB result. Never guess which
+  // labels are safe to send after a lost reply.
+  const [sent, setSent] = useState<LabelRange[] | null>([])
+  useEffect(() => { setSent([]) }, [importId])
+  const total = file ? rows.reduce((sum, row) => sum + row.copies, 0) : 0
+  const large = total > maxBatchPairs
+  const next = large && sent ? nextRange(total, sent) : undefined
+  useEffect(() => {
+    setPrinter(current => current?.tone === 'ok' && !current.ticket ? null : current)
+  }, [rows, selected, file, styles, batch, importId])
   const issue = useMemo(() => file && workbookError(rows), [file, rows])
   const blocked = reading || busy || !!issue
   const stopped = printer?.stoppedAt !== undefined
@@ -120,7 +133,14 @@ export function Printer({ rows, selected, file, styles, reading, batch }: Printe
   return <div className="panel print-panel">
     <div className="print-tip row">
       <Info size={17} />
-      <p><strong>Print a test label first.</strong> It may be off-center. Leave it attached to keep the next labels aligned.</p>
+      {large && sent === null ? <p><strong>Final count unknown.</strong> Inspect the strip and choose a range manually.</p>
+        : large && !next ? <p><strong>No ranges left.</strong> Choose a range manually to reprint.</p>
+        : next && sent?.length ? <>
+          <p>Review labels <strong>{next.first}–{next.last}</strong> of {total}.</p>
+          <button className="link-button next-batch" disabled={blocked} onClick={() => openReview('batch')}>
+            Next batch <ChevronRight size={15} />
+          </button>
+        </> : <p><strong>Print a test label first.</strong> It may be off-center. Leave it attached to keep the next labels aligned.</p>}
     </div>
     <section className="printer-panel row" aria-label="USB printer">
       <PrinterIcon size={21} />
@@ -138,6 +158,8 @@ export function Printer({ rows, selected, file, styles, reading, batch }: Printe
       workbook={!!file} styles={styles} roll={roll} onRoll={setRoll} />}
     {(review === 'single' || review === 'batch') && <BatchReview {...shared} single={review === 'single'}
       title={review === 'single' ? labelTitle : batchTitle} rows={rows} file={file} styles={styles}
+      initialRange={next} manualRange={large && !next}
+      onTransfer={range => setSent(previous => range && previous ? [...previous, range] : null)}
       roll={roll} onResume={() => setPrinter(null)} />}
   </div>
 }
@@ -154,6 +176,7 @@ function TestReview({ row, workbook, styles, roll, onRoll, ...props }: TestProps
   const { busy } = props
   const [current, setCurrent] = useState(false)
   const [draft, setDraft] = useState<Roll>()
+  const [saveFailed, setSaveFailed] = useState(false)
   const settings = useRef<HTMLDialogElement>(null)
   const result = useMemo(() => {
     try {
@@ -182,7 +205,7 @@ function TestReview({ row, workbook, styles, roll, onRoll, ...props }: TestProps
       {result.proofs?.[0].small && <p className="warning" role="alert">Text below 6 pt may be hard to read. Review it at actual size.</p>}
     </Review>
     <dialog ref={settings} className="panel modal print-modal roll" aria-labelledby="roll-title"
-      onClose={() => setDraft(undefined)}>
+      onClose={() => { setDraft(undefined); setSaveFailed(false) }}>
       <div className="modal-head"><h2 id="roll-title">Adjust roll settings</h2></div>
       {draft && <div className="review-body">
         <div className="print-content">
@@ -197,17 +220,20 @@ function TestReview({ row, workbook, styles, roll, onRoll, ...props }: TestProps
               </label>)}
             </div>
             <div className="roll-presets row">
-              <button className="link-button" onClick={() => setDraft(andwinRoll)}>Restore photo settings</button>
+              <button className="link-button" onClick={() => setDraft(andwinRoll)}>Restore defaults</button>
               <button className="link-button" onClick={() => setDraft(macRoll)}>Use Mac template</button>
             </div>
             {result.error && <p className="warning" role="alert">{result.error}</p>}
+            {saveFailed ? <p className="warning" role="alert">Could not save settings. Check available storage and try again.</p>
+              : <p>Applied measurements are saved on this Mac.</p>}
           </div>
         </div>
       </div>}
       <div className="modal-actions row">
         <button className="button secondary" onClick={() => settings.current?.close()}>Cancel</button>
         <button className="button primary" disabled={!result.proofs} onClick={() => {
-          if (draft) onRoll(draft)
+          if (!draft || !saveRoll(draft)) { setSaveFailed(true); return }
+          onRoll(draft)
           settings.current?.close()
         }}>Apply settings</button>
       </div>

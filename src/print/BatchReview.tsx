@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Square } from 'lucide-react'
 import type { LabelRow, Styles } from '../model'
-import { Review, type ReviewProps } from './Review'
+import { Review, type BatchStep, type ReviewProps } from './Review'
 import { abortBatch } from './connect'
-import { pairCount, planBatch, planCopies, type BatchPair } from './plan'
+import { pairCount, planBatch, planCopies, type BatchPair, type LabelRange } from './plan'
 import { maxBatchPairs } from './raster'
 import { renderProof, type Proof } from './render'
 import type { Roll } from './stock'
@@ -16,6 +16,9 @@ interface BatchProps extends ReviewProps {
   styles: Styles
   file: string
   roll: Roll
+  initialRange?: LabelRange
+  onTransfer: (range: LabelRange | null) => void
+  manualRange: boolean
 }
 
 interface Plan {
@@ -81,10 +84,11 @@ function useProofs(plan?: Plan) {
   return result?.plan === plan ? result : undefined
 }
 
-export function BatchReview({ rows, file, styles, roll, single, onResume, ...props }: BatchProps) {
+export function BatchReview({ rows, file, styles, roll, single, onResume, initialRange,
+  onTransfer, manualRange, ...props }: BatchProps) {
   const total = rows.reduce((sum, row) => sum + row.copies, 0)
-  const [first, setFirst] = useState('1')
-  const [last, setLast] = useState(file ? String(total) : single ? '1' : '3')
+  const [first, setFirst] = useState(manualRange ? '' : String(initialRange?.first ?? 1))
+  const [last, setLast] = useState(manualRange ? '' : file ? String(initialRange?.last ?? total) : single ? '1' : '3')
   const [index, setIndex] = useState(0)
   const [started, setStarted] = useState<Proof[]>()
   const [transfer, setTransfer] = useState<Transfer>()
@@ -105,12 +109,22 @@ export function BatchReview({ rows, file, styles, roll, single, onResume, ...pro
   const action = started ? 'Print remaining ' + pairCount(started.length - 1) :
     pairs.length === 1 ? 'Print 1 label' : 'Print first label'
 
+  async function send(pages: Proof[], offset: number, step?: BatchStep) {
+    const result = await props.onSubmit(pages, step)
+    if (file && total > maxBatchPairs) {
+      const count = result?.tone === 'ok' ? pages.length : result?.stoppedAt
+      if (result?.uncertain) onTransfer(null)
+      else if (count) onTransfer({ first: pairs[offset].number, last: pairs[offset + count - 1].number })
+    }
+    return result
+  }
+
   async function submit(reviewed: Proof[]) {
     // Only a confirmed successful transfer advances the run. Keep the exact
     // reviewed pixels, independent of which label is selected for preview.
     if (!started) {
-      if (reviewed.length === 1) return props.onSubmit(reviewed)
-      return props.onSubmit([reviewed[0]], { onFirstSent() {
+      if (reviewed.length === 1) return send(reviewed, 0)
+      return send([reviewed[0]], 0, { onFirstSent() {
         setStarted(reviewed)
         setIndex(0)
       } })
@@ -118,7 +132,7 @@ export function BatchReview({ rows, file, styles, roll, single, onResume, ...pro
     if (!props.ticket || transfer) return
     const ticket = props.ticket
     setTransfer({ ticket, sent: 1, phase: 'sending' })
-    const outcome = await props.onSubmit(started.slice(1), {
+    const outcome = await send(started.slice(1), 1, {
       onProgress: sent => setTransfer(current => current && { ...current, sent: sent + 1 }),
     })
     if (outcome?.stoppedAt !== undefined) {
@@ -189,6 +203,7 @@ export function BatchReview({ rows, file, styles, roll, single, onResume, ...pro
     proofs={proofs} index={index} error={error || result?.error}>
     {!single && <p className="batch-source" title={file}>{file || 'Copies of the current label'}</p>}
     {file && <p>{rows.length} {rows.length === 1 ? 'row' : 'rows'} · {pairCount(total)} including copies</p>}
+    {file && total > maxBatchPairs && <p>Up to {maxBatchPairs} per run. Check the range before printing.</p>}
     <div className="roll-fields">
       {file && <label>First label
         <input type="number" min="1" max={total} value={first} disabled={locked}

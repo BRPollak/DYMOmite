@@ -14,7 +14,7 @@ The [Vite plugin](../server/printer.ts) serves four local operations during deve
 - **Test print** and **Review and print label** open local proofs for calibration and single-label printing. The [renderer](../src/print/render.ts) rotates the editor label clockwise 90° to put the tube first and thresholds the Arial text at 300 dpi. Gray outlines are separate from the black dots. Only the calibration sample adds alignment ticks. Editing, importing, opening the review and canceling send no label data.
 - For a test or one copy in Single label, **Print 1 label** posts the reviewed monochrome pixels to `/api/dymo/print`. The browser sends only the selected raster, its width and the ticket. The [encoder](../server/encode.ts) packs the rows into a single [450-series job](https://download.dymo.com/dymo/technical-data-sheets/LW%20450%20Series%20Technical%20Reference.pdf#page=15) with zero tab, normal density, 300 dpi, and one final tear-off. The registration search limit is the pitch plus 24 dots (about 2 mm). There is no initial feed, reset or automatic retry.
 - **Copies** starts at 1 for each new Single label review. Choosing 2–100 copies uses the same first-label check, progress bar and graceful abort as Batch. After a stop, **Review remaining N labels** fills in only the unsent copies and requires fresh confirmation.
-- **Review and print batch** prepares the [print order](../src/print/plan.ts) locally. Every worksheet row from row 2 through the last label needs tube or cap text. An empty row blocks import, and clearing both pieces in an imported row blocks printing even outside the selected range. The review expands manual or Excel copies in order, up to 100 labels per run.
+- **Review and print batch** prepares the [print order](../src/print/plan.ts) locally. Every worksheet row from row 2 through the last label needs tube or cap text. An empty row blocks import, and clearing both pieces in an imported row blocks printing even outside the selected range. The review expands manual or Excel copies in order, up to 100 labels per run. For larger workbooks, Next batch opens a fresh review of the next unsent range. A lost reply disables range suggestions for that import.
 - **Print first label** posts only the first page of the selected range to `/api/dymo/batch`. For a longer run, a successful submission locks the range and triggers a fresh printer check. The operator inspects the first label, confirms positioning and quantity, then clicks **Print remaining N labels** to send the remaining pages to the same endpoint. A one-label run needs only one submission.
 - Each submission uses its own ticket and USB session. The server checks all pages in the request before sending one job. Each job has one setup, `ESC G` between labels and `ESC E` at the end, following [DYMO’s short form feed protocol](https://download.dymo.com/dymo/technical-data-sheets/LW%20450%20Series%20Technical%20Reference.pdf#page=16). Registration stays enabled for this die-cut roll.
 - The helper validates framing and dimensions, rechecks the attachment and port status, then sends `ESC A` and requires ready and top of form with no faults before the raster. A changed device, empty roll, jam, missing status or lost connection stops the attempt. If the transfer times out, some or all labels may already be printed. Inspect the strip before using the label range to resume. No job is retried automatically.
@@ -29,7 +29,7 @@ The helper asks the server before each label, holding the preceding short feed u
 
 ### Calibrating the roll
 
-In **Test print**, open **Adjust roll settings**. The settings apply to both modes. All values are in mm. For this stock the app accepts backing widths of 14–30 mm and repeat distances of 48–76.2 mm, with both pieces inside a single page. **Restore photo settings** loads the [current defaults](../src/print/stock.ts). **Use Mac template** restores the old settings for comparison.
+In **Test print**, open **Adjust roll settings**. The settings apply to both modes. All values are in mm. For this stock the app accepts backing widths of 14–30 mm and repeat distances of 48–76.2 mm, with both pieces inside a single page. **Restore defaults** loads the [current defaults](../src/print/stock.ts). **Use Mac template** restores the old settings for comparison.
 
 | Profile | Width | Label spacing | Tube center X, Y | Cap center X, Y |
 | --- | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ In **Test print**, open **Adjust roll settings**. The settings apply to both mod
 
 In the original 4032 × 3024 photo, the midpoint of the two tube ticks was near (1722, 1606) px and the rectangle center near (1791, 1600) px. A fit to the cap edge gave a center near (2464, 1601) px. The two visible ends of the split `007` placed its center near (2353, 1566) px. The 38.1 × 12.7 mm tube and the 9.525 mm spot give different horizontal scales because the liner curls near the cap. The new settings move the tube text about 2.5 mm right and 0.2 mm up, and the cap text about 4.6 mm right and 1.1 mm down in the photo. Both font sizes are unchanged.
 
-With text upright and the tube to the left, **increase Y to move right and decrease X to move down**. The printer proof is rotated clockwise relative to the photo. Use the printed marks to adjust each center separately. Record working values before closing the app. Manual changes last only for the current session.
+With text upright and the tube to the left, **increase Y to move right and decrease X to move down**. The printer proof is rotated clockwise relative to the photo. Use the printed marks to adjust each center separately. Apply settings to save the six measurements for the next launch. The desktop app validates them before saving and loading.
 
 The corrected cap ends about 54.36 mm into the page, beyond the former 50.8 mm length. The new width and spacing come from the apparent liner dimensions on one curved strip. Check them against the actual backing and several registration marks. One photograph cannot establish feed consistency.
 
@@ -51,6 +51,7 @@ npx --yes --package @playwright/cli@0.1.18 playwright-cli -s=dymo-usb open http:
 npx --yes --package @playwright/cli@0.1.18 playwright-cli -s=dymo-usb run-code --filename=tests/chrome-print.js
 npx --yes --package @playwright/cli@0.1.18 playwright-cli -s=dymo-usb run-code --filename=tests/chrome-batch.js
 npx --yes --package @playwright/cli@0.1.18 playwright-cli -s=dymo-usb run-code --filename=tests/chrome-abort.js
+npx --yes --package @playwright/cli@0.1.18 playwright-cli -s=dymo-usb run-code --filename=tests/chrome-release.js
 npx --yes --package @playwright/cli@0.1.18 playwright-cli -s=dymo-usb run-code --filename=tests/chrome-window.js
 npx --yes --package @playwright/cli@0.1.18 playwright-cli -s=dymo-usb close
 ```

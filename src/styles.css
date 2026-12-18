@@ -42,6 +42,8 @@ svg.lucide { flex-shrink: 0; stroke-width: 1.85; }
 .app-bar .shell { min-height: 80px; gap: 18px; }
 h1 { font-size: 24px; gap: 9px; font-weight: 790; letter-spacing: -1.15px; }
 h1 img { margin-left: -2px; }
+.app-version { font-size: 11px; color: var(--muted); margin-left: -6px; font-weight: 500; }
+.batch-tools small { color: var(--amber); font-weight: 500; }
 .mode-switch { gap: 10px; margin-left: auto; }
 .mode-switch .button[aria-pressed=true] {
   background: var(--wash);
@@ -135,7 +137,13 @@ h2 svg { width: 20px; height: 20px; color: var(--orange); }
   outline: none;
 }
 .field-text:empty::before { content: attr(aria-placeholder); pointer-events: none; }
-.field { cursor: text; }
+.field { cursor: text; position: relative; }
+.field > .paste-error {
+  position: absolute; z-index: 2; top: calc(100% + 3px); left: 0;
+  background: #fff7e8; color: #824400; border: 1px solid #edcc9e;
+  border-radius: 6px; width: 100%; padding: 6px 10px; pointer-events: none;
+}
+.field:last-child > .paste-error { top: auto; bottom: calc(100% + 3px); }
 .field.flagged { border-color: #dca150; }
 .field:focus-within, .point-size:focus-within {
   border-color: var(--orange);
@@ -287,6 +295,8 @@ dialog::backdrop { background: #15223465; backdrop-filter: blur(2px); }
 .issue-list b { font-weight: 580; }
 .review-note, .confirm p { padding: 16px 26px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .review-note { border-top: 1px solid var(--stroke); }
+.import-confirm { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 0 26px 16px; }
+.import-confirm input { accent-color: var(--orange); flex: none; }
 .modal-actions { gap: 10px; justify-content: end; padding: 4px 26px 24px; }
 .confirm { width: 410px; }
 .confirm h2 { padding: 24px 26px 0; }

@@ -56,6 +56,9 @@ async page => {
   try {
     await page.clock.install()
     await page.reload()
+    for (const [name, text] of Object.entries({ 'Line 1': 'pBRP007', 'Line 2': 'Prep A', 'Line 3': 'BRP', 'Cap 1': '007' })) {
+      await page.getByRole('textbox', { name, exact: true }).fill(text)
+    }
     await button('Test print').waitFor()
     await page.evaluate(() => document.fonts.ready)
     await fits('Single label')
@@ -106,6 +109,8 @@ async page => {
     await click('Clear cap text')
     await click('Clear tube text')
     await fits('Empty row')
+    await click('Close batch')
+    await dialog.getByRole('button', { name: 'Close batch' }).click()
     return { result: 'PASS', views, checks, submissions }
   } finally {
     await page.reload()

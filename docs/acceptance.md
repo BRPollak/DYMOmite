@@ -4,6 +4,14 @@ Use [the build instructions](building.md) and run `npm test` before packaging. T
 
 Run the [browser checks](labelwriter-450-turbo.md#repeat-the-simulated-print-test) against a static build. Include `tests/chrome.js` before the print scripts for the editor and Excel import checks. These tests keep simulated printing separate from the printer hardware.
 
+## v1.0.2 release checks
+
+On Apple silicon with macOS 26.6.2, all 66 automated tests and six Chrome scripts passed. The browser checks covered 120 window layouts, 96 sample rows and a simulated 201-label workbook. The latter included a copy boundary between labels 100 and 101, a one-label final range and a separate lost-reply trial.
+
+The packaged code ran in an isolated Electron profile. Checks included blank startup, restoring calibration after a restart, restoring defaults, importing the template, keeping Undo within one row and handling both choices when quitting with unsaved edits. The disk image passed checksum and image verification. The mounted app and USB helper passed signature verification.
+
+These tests used simulated printer responses. Verify feed, alignment and legibility with the [physical checks](labelwriter-450-turbo.md#acceptance-checklist) on the lab roll.
+
 ## Historical editor prototype
 
 The following report records an early prototype. Some controls and worksheet columns in this report differ from the shipping app. For the current workflow, see the [user guide](../README.md).

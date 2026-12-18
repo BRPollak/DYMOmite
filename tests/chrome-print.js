@@ -53,6 +53,9 @@ async page => {
   try {
     await page.setViewportSize({ width: 1280, height: 780 })
     await page.reload()
+    for (const [name, text] of Object.entries({ 'Line 1': 'pBRP007', 'Line 2': 'Prep A', 'Line 3': 'BRP', 'Cap 1': '007' })) {
+      await page.getByRole('textbox', { name, exact: true }).fill(text)
+    }
     check(checks === 0 && await button('Check printer').count() === 0, 'No check needed in the editor')
     await click('Test print')
     await dialog.waitFor({ timeout: 3000 })
@@ -97,9 +100,9 @@ async page => {
     await click('Apply settings')
     check(await send.isDisabled() && (await pixels()).length === 33 * 600, 'Changing settings revokes approval')
     await click('Adjust roll settings')
-    await click('Restore photo settings')
+    await click('Restore defaults')
     await click('Apply settings')
-    check(JSON.stringify(await pixels()) === JSON.stringify(current), 'Restore photo settings')
+    check(JSON.stringify(await pixels()) === JSON.stringify(current), 'Restore defaults')
     await click('Cancel')
     check(captures.length === 0, 'Cancel and check must not print')
     let previous = current
