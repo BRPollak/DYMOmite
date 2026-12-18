@@ -1,0 +1,165 @@
+.print-panel { container-type: inline-size; flex: none; }
+.print-tip {
+  background: #fff8f3;
+  color: #70452f;
+  border-bottom: 1px solid #f6e6dc;
+  padding: 12px var(--padding);
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.print-tip svg { color: var(--active); }
+.printer-panel { padding: 17px var(--padding); gap: 12px; flex-wrap: wrap; }
+.printer-panel > svg { color: var(--orange); }
+.printer-info { min-width: 210px; flex: 1; font-size: 14px; }
+.printer-info strong, .stock-name { font-weight: 610; }
+.printer-info span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.4; }
+.printer-info .ok { color: #217455; }
+.printer-info .caution { color: var(--amber); }
+.printer-actions { flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.printer-actions button { height: 38px; font-size: 13px; padding-inline: 13px; }
+.print-modal { width: min(710px, 94vw); }
+.print-device .printer-info { min-width: 0; margin-bottom: 12px; }
+.print-content {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  gap: 24px;
+  padding: 18px 26px 20px;
+  font-size: 13px;
+  line-height: 1.48;
+}
+.print-image, .no-proof {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #f1f4f7;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  gap: 13px;
+  padding: 13px;
+  align-self: start;
+  position: sticky;
+  top: 8px;
+}
+.no-proof { min-height: 230px; }
+.print-image > svg {
+  display: block;
+  width: auto;
+  height: clamp(210px, 36vh, 325px);
+  max-width: 100%;
+  background: white;
+  box-shadow: 0 1px 3px #19223120;
+}
+.print-options { min-width: 0; }
+.stock-name { display: block; font-size: 16px; margin-bottom: 12px; }
+.batch-step { padding: 11px 13px; margin-top: 14px; background: var(--wash); color: #70452f; border-radius: 8px; }
+.batch-progress { margin: 18px 0 12px; font-variant-numeric: tabular-nums; }
+.batch-progress .row { justify-content: space-between; gap: 8px; }
+.batch-progress strong { font-size: 14px; font-weight: 610; }
+.batch-progress span { color: var(--active); font-weight: 600; }
+.batch-progress progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  margin-top: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e9ecf0;
+}
+.batch-progress progress::-webkit-progress-bar { background: #e9ecf0; }
+.batch-progress progress::-webkit-progress-value { background: var(--orange); border-radius: 8px; }
+.batch-progress progress::-moz-progress-bar { background: var(--orange); border-radius: 8px; }
+.abort-print { margin-right: auto; color: #aa3023; border-color: #e5b5ac; }
+.abort-print:enabled:hover { background: #fff0ec; border-color: #c95141; }
+.proof-picker { gap: 6px; margin: 14px 0 10px; }
+.proof-picker select {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 520;
+  color: inherit;
+  background: white;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  height: 36px;
+  padding-inline: 7px;
+}
+.proof-picker .ctrl { height: 36px; }
+.print-options > p:not(.warning), .roll p:not(.warning) { color: var(--muted); margin-top: 7px; }
+.adjust { color: var(--active); font-weight: 570; margin-top: 12px; }
+.roll-presets { flex-wrap: wrap; gap: 4px 16px; }
+.roll-presets button:first-child { color: var(--active); }
+.roll-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.roll-fields label { font-size: 12px; font-weight: 520; }
+.roll-fields input { width: 100%; border: 1px solid var(--control); border-radius: 6px; padding: 7px; margin-top: 3px; }
+.roll-fields input:focus-visible { border-color: var(--orange); }
+.roll-fields input:disabled { background: #f4f6f8; color: #475465; }
+.single-copies span { float: right; color: var(--muted); font-weight: 400; }
+.single-copies input { appearance: textfield; }
+.single-copies input::-webkit-inner-spin-button { appearance: none; }
+.print-confirm { display: flex; align-items: start; gap: 8px; margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--stroke); cursor: pointer; }
+.print-confirm input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--orange); }
+.print-confirm input:focus-visible { outline: 2px solid var(--orange); }
+.print-modal .modal-actions { border-top: 1px solid var(--stroke); padding-top: 17px; flex-wrap: wrap; }
+@container workspace (max-height: 620px) {
+  .print-tip { padding-block: 7px; font-size: 12px; line-height: 1.35; }
+  .printer-panel { padding-block: 10px; gap: 7px; }
+}
+@container (max-width: 630px) {
+  .printer-panel > svg { display: none; }
+  .printer-panel .printer-info { display: flex; flex-wrap: wrap; column-gap: 10px; align-items: baseline; }
+  .printer-actions { width: 100%; }
+  .printer-actions button { flex: 1; padding-inline: 8px; }
+  .printer-panel { gap: 8px; }
+}
+@container workspace (max-height: 520px) {
+  .printer-panel { padding-block: 6px; gap: 5px; }
+  .printer-info span { margin-top: 1px; }
+  .printer-actions button { height: 33px; }
+}
+@container workspace (max-height: 420px) {
+  .print-tip { padding-block: 4px; }
+  .printer-panel .printer-info { font-size: 13px; }
+}
+@media (min-width: 541px) and (max-height: 810px) {
+  dialog.print-modal { max-height: calc(100dvh - 24px); }
+  .print-modal .modal-head { padding-top: 14px; }
+  .print-content { padding-block: 12px; }
+  .stock-name { margin-bottom: 6px; }
+  .print-options > p:not(.warning) { margin-top: 3px; }
+  .proof-picker, .batch-progress { margin-block: 8px; }
+  .batch-step, .print-confirm, .print-modal .warning { margin-top: 8px; padding-block: 7px; }
+  .print-confirm { padding-bottom: 0; }
+  .print-modal .modal-actions { padding-block: 10px; }
+  .print-modal .app-footer { padding-block: 4px; }
+}
+@media (min-width: 541px) and (max-height: 640px) {
+  .print-modal .modal-head { padding-top: 10px; }
+  .print-content { padding-block: 8px; line-height: 1.32; }
+  .print-modal .warning, .batch-step, .print-confirm { line-height: 1.32; padding-block: 5px; margin-top: 5px; }
+  .proof-picker, .batch-progress, .roll-fields { margin-block: 5px; }
+  .roll-fields input { padding-block: 5px; }
+  .print-modal .modal-actions { padding-block: 7px; }
+}
+@media (min-width: 756px) and (max-height: 560px) {
+  .print-modal .app-footer { padding: 0; }
+  .print-modal .modal-actions { padding-block: 5px; }
+  .print-modal .warning, .print-content { font-size: 12px; }
+  .print-content { padding-block: 5px; }
+  .proof-picker select, .proof-picker .ctrl { height: 30px; }
+  .batch-progress progress { margin-top: 4px; height: 6px; }
+}
+@media (max-width: 540px) {
+  .printer-panel { padding: 13px; }
+  .printer-actions .primary { flex-basis: 100%; }
+  .print-content { grid-template-columns: 1fr; gap: 15px; padding-inline: 16px; }
+  .print-image, .no-proof { position: static; min-height: 0; }
+  .print-image > svg { height: 206px; }
+  .print-modal .modal-head, .print-modal .modal-actions { padding-inline: 16px; }
+}

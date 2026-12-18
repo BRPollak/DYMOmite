@@ -1,0 +1,115 @@
+{
+  "name": "dymomite",
+  "private": true,
+  "version": "1.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "postinstall": "install-electron",
+    "desktop:prepare": "npm run build && node desktop/build.mjs",
+    "desktop:pack": "npm run desktop:prepare && electron-builder --mac dir --arm64 --publish never",
+    "desktop:dist": "npm run desktop:prepare && electron-builder --mac dmg --arm64 --publish never && node desktop/checksum.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "exceljs": "^4.4.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.2",
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.6",
+    "vitest": "~4.0.18"
+  },
+  "productName": "DYMOmite",
+  "description": "Edit and print tube and cap cryo-labels with a USB DYMO LabelWriter 450 Turbo.",
+  "author": "Benjamin Pollak",
+  "license": "MIT",
+  "homepage": "https://github.com/BRPollak/DYMOmite",
+  "repository": "github:BRPollak/DYMOmite",
+  "main": "dist-desktop/main.cjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "build": {
+    "appId": "com.brpollak.dymomite",
+    "productName": "DYMOmite",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-desktop/main.cjs",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "dist-desktop/dymo-usb",
+        "to": "dymo-usb"
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "dist-desktop/notices.txt",
+        "to": "THIRD_PARTY_NOTICES.txt"
+      },
+      {
+        "from": "node_modules/electron/dist/LICENSE",
+        "to": "LICENSE.electron.txt"
+      },
+      {
+        "from": "node_modules/electron/dist/LICENSES.chromium.html",
+        "to": "LICENSES.chromium.html"
+      }
+    ],
+    "afterPack": "desktop/after-pack.mjs",
+    "asar": true,
+    "npmRebuild": false,
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "icons/DYMOmite.icns",
+      "identity": null,
+      "notarize": false,
+      "minimumSystemVersion": "14.0",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "DYMOmite-v1.01-macOS-arm64.dmg"
+    },
+    "dmg": {
+      "title": "DYMOmite v1.01",
+      "sign": false,
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  }
+}
