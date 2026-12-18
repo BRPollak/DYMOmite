@@ -98,15 +98,33 @@ Inspect the strip, then choose [**Review remaining N labels**](docs/images/stopp
 
 ## Adjust the roll settings
 
-Open **Test print** and choose [**Adjust roll settings**](docs/images/settings.png). All measurements are in millimeters.
+Open **Test print → [Adjust roll settings](docs/images/settings.png)**. All values are in millimeters. If the first label after tearing is off-center, leave it attached and [test again](#test-the-alignment). Adjust the settings only if the problem repeats.
 
-| If you see | What to adjust |
-| --- | --- |
-| Text consistently shifted on one piece | Hold the strip with the tube on the left and text upright. Increase that piece's **Y** to move right or decrease it to move left. Decrease **X** to move down or increase it to move up. |
-| The offset grows along the strip | Check **Label spacing**. Measure from the first to the sixth registration mark and divide by five. |
-| The backing width looks wrong | Measure the full liner across the roll and enter **Backing width**. |
+### Center the tube or cap text
 
-Choose **Apply settings** and test again. **Restore photo settings** loads the estimated defaults for the Andwin roll. **Use Mac template** loads an alternate set of measurements. Write down your working values before quitting.
+Hold the printed strip with the **tube on the left and the text upright**. The on-screen preview is rotated 90° clockwise. Follow the arrows for the direction you want the text to move on the strip.
+
+![With the tube on the left, increasing X moves the print up and decreasing X moves it down. Increasing Y moves it right and decreasing Y moves it left.](docs/images/roll-adjustments.svg)
+
+| Print position | Move text | Tube setting | Cap setting |
+| --- | --- | --- | --- |
+| Too far left | Right → | Increase **Tube Y** | Increase **Cap Y** |
+| Too far right | Left ← | Decrease **Tube Y** | Decrease **Cap Y** |
+| Too high | Down ↓ | Decrease **Tube X** | Decrease **Cap X** |
+| Too low | Up ↑ | Increase **Tube X** | Increase **Cap X** |
+
+On a **Calibration** print, the midpoint between the two ticks on each piece marks the print center. Measure how far it is from the center of that piece. Adjust the corresponding value by that distance.
+
+For example, if the cap prints **0.5 mm too high**, decrease **Cap X** from `13` to `12.5`. This moves the cap text down 0.5 mm and leaves the tube unchanged.
+
+Choose **Apply settings** and print another **Calibration** label. Check the actual strip because the gray outlines in the preview move with the text.
+
+### Check the roll measurements
+
+- **Label spacing** (48–76.2 mm) — If the offset grows along the strip, measure from the first to the sixth consecutive registration mark and divide by five. For example, 300 mm across five gaps gives **60 mm**.
+- **Backing width** (14–30 mm) — Measure the paper backing from edge to edge, including both margins. This sets the width of the preview without changing either print center.
+
+**Restore photo settings** loads the estimated Andwin defaults. **Use Mac template** loads an alternate set of measurements. Applied settings affect both single labels and batches. Write down your working values before quitting, since the app resets them at startup.
 
 ## Troubleshooting
 

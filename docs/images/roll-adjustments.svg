@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="288" viewBox="0 0 800 288"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Moving the print on an upright tube or cap label</title>
+  <desc id="desc">With the tube on the left, increase X to move up or decrease X to move down.
+    Decrease Y to move left or increase Y to move right. Adjust each piece separately.</desc>
+
+  <rect width="800" height="288" rx="16" fill="#f4f6f9"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold">
+    <!-- The printed strip, rotated a quarter turn from the on-screen proof. -->
+    <g stroke-width="2">
+      <rect x="216" y="79" width="368" height="130" rx="4" fill="#e6ebf1" stroke="#cbd4df"/>
+      <rect x="236" y="102" width="252" height="84" rx="21" fill="#fff" stroke="#8492a4"/>
+      <circle cx="532" cy="144" r="32" fill="#fff" stroke="#8492a4"/>
+    </g>
+    <g fill="#192231">
+      <text x="362" y="153" font-size="25">TEST 007</text>
+      <text x="532" y="152" font-size="22">007</text>
+      <path d="M362 112v6m0 52v6M532 119v5m0 40v5" stroke="#192231" stroke-width="2"/>
+    </g>
+
+    <!-- Each arrow points in the direction the ink moves. -->
+    <g stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path stroke="#bf410e" d="M400 67V42m-10 10 10-10 10 10M400 221v25m-10-10 10 10 10-10"/>
+      <path stroke="#116784" d="M203 144h-33m10-10-10 10 10 10M597 144h33m-10-10 10 10-10 10"/>
+    </g>
+    <g font-size="23" fill="#bf410e">
+      <text x="400" y="29">Increase X</text>
+      <text x="400" y="276">Decrease X</text>
+    </g>
+    <g font-size="23" fill="#116784">
+      <text x="86" y="152">Decrease Y</text>
+      <text x="714" y="152">Increase Y</text>
+    </g>
+  </g>
+</svg>
