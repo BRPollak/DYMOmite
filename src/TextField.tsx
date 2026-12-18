@@ -36,6 +36,7 @@ function position(root: HTMLElement, offset: number): [Node, number] {
 
 interface FieldProps {
   field: FieldName
+  placeholder?: string
   text: string
   problem: boolean
   style: Emphasis
@@ -45,13 +46,9 @@ interface FieldProps {
 }
 
 const shortcuts: Record<string, Mark> = { b: 'bold', i: 'italic', u: 'underline' }
-const examples: Record<FieldName, string> = {
-  'Line 1': 'e.g. pBRP007', 'Line 2': 'e.g. Prep A', 'Line 3': 'e.g. BRP',
-  'Cap 1': 'e.g. 007', 'Cap 2': 'e.g. A', 'Cap 3': 'e.g. BRP',
-}
 const multipleCells = /[\r\n\t\u2028\u2029]/
 
-export function TextField({ field, text, problem, style, formatting, onEdit, onToggle }: FieldProps) {
+export function TextField({ field, placeholder, text, problem, style, formatting, onEdit, onToggle }: FieldProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [rejected, setRejected] = useState(0)
   // Let the browser own the editable nodes while typing. Rebuild only when
@@ -86,7 +83,7 @@ export function TextField({ field, text, problem, style, formatting, onEdit, onT
     <div ref={ref} contentEditable="plaintext-only" role="textbox" className="field-text"
       data-field={field} aria-label={field} spellCheck={false} aria-multiline="false"
       aria-describedby={problem ? 'warnings' : pieceFor(field) === 'cap' ? 'cap-note' : undefined}
-      aria-placeholder={examples[field]}
+      aria-placeholder={placeholder}
       onPaste={event => {
         if (multipleCells.test(event.clipboardData.getData('text/plain'))) {
           event.preventDefault()

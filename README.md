@@ -16,7 +16,7 @@ DYMOmite runs offline after installation. You don't need a GitHub account, a sep
 
 [Install](#install-on-mac) · [First test](#test-the-alignment) · [Single label](#print-a-single-label) · [Excel batches](#prepare-an-excel-batch) · [Calibration](#adjust-the-roll-settings) · [Troubleshooting](#troubleshooting)
 
-![DYMOmite showing a matching pBRP007 tube and 007 cap in the live preview](docs/images/editor.png)
+![An empty label with gray examples in the editor and live preview, and Test connection beside Test print](docs/images/editor.png)
 
 ## Install on Mac
 
@@ -39,6 +39,8 @@ If the button is missing, try opening DYMOmite again and return to these setting
 
 ## Test the alignment
 
+**Test connection** is available on both **Single label** and **Batch**. It checks the USB printer without feeding a label. The result appears beside the printer name for 30 seconds. You can skip this step because each print review automatically checks again.
+
 > [!TIP]
 > **Print a test label first and leave it attached.** The first label after tearing off a strip may be off-center. Keep the strip attached until you finish the next run.
 
@@ -51,7 +53,7 @@ To test your own text, select **Current label** or **Row N** in the test window.
 
 ## Print a single label
 
-1. Open **Single label**. The fields start empty. Gray examples never print. Type or paste one line from one cell at a time. Enter up to three lines each for the tube and cap. You can leave one piece blank.
+1. Open **Single label**. Gray examples appear in the empty fields and live preview. They disappear together as soon as you type in any field and return when you clear both pieces. They never print. Type or paste one line at a time, up to three lines each for the tube and cap. You can leave one piece blank.
 2. Select text to make it **bold**, *italic* or underlined using the toolbar or **⌘B**, **⌘I** and **⌘U**. With no selection, the buttons format the whole tube or cap.
 3. **Auto** starts at 12 pt and shrinks the text to fit. Enter a point size for manual control or click **Auto** to restore fitting. The live preview shows the print sizes. Resolve any clipping warnings before printing.
 4. Choose **Review and print label**. **Copies** starts at 1. Enter up to 100 copies, inspect the proof and confirm when the printer is ready.
@@ -65,8 +67,8 @@ Choose **Batch → Download Excel batch template** or [download the Excel templa
 
 | Line 1 | Line 2 | Line 3 | Cap 1 | Cap 2 | Cap 3 | Copies |
 | --- | --- | --- | --- | --- | --- | ---: |
-| pBRP007 | Prep A | BRP | 007 | | | 2 |
-| pBRP008 | Prep B | BRP | 008 | B | BRP | 1 |
+| pXXX007 | Prep A | XXX | 007 | | | 2 |
+| pXXX008 | Prep B | XXX | 008 | B | XXX | 1 |
 
 The example makes three labels in order — **007, 007, 008**. The final cap has three lines.
 

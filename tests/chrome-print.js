@@ -56,7 +56,7 @@ async page => {
     for (const [name, text] of Object.entries({ 'Line 1': 'pBRP007', 'Line 2': 'Prep A', 'Line 3': 'BRP', 'Cap 1': '007' })) {
       await page.getByRole('textbox', { name, exact: true }).fill(text)
     }
-    check(checks === 0 && await button('Check printer').count() === 0, 'No check needed in the editor')
+    check(checks === 0 && await button('Test connection').isEnabled(), 'Optional check available in the editor')
     await click('Test print')
     await dialog.waitFor({ timeout: 3000 })
     check(await dialog.getByRole('spinbutton', { name: 'Copies' }).count() === 0, 'Test prints stay at one copy')
@@ -181,7 +181,7 @@ async page => {
       'Single label uses the edited content without test or roll details')
     const edited = await pixels(single.locator('image'))
     await single.getByText('Ready', { exact: true }).waitFor({ timeout: 3000 })
-    check(await button('Check printer').count() === 0, 'Single-label review checks automatically')
+    check(await single.getByRole('button', { name: 'Test connection' }).count() === 0, 'Single-label review checks automatically')
     await confirm.check()
     await send.click()
     await single.waitFor({ state: 'hidden', timeout: 3000 })

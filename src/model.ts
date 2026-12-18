@@ -4,6 +4,12 @@ export const textFields = [...tubeFields, ...capFields] as const
 export type FieldName = typeof textFields[number]
 type Lines = [string, string, string]
 
+// Examples are only for the editor and live preview, never the active row.
+export const placeholders: Pick<LabelRow, 'lines' | 'cap'> = {
+  lines: ['pXXX###', 'Prep A', 'XXX'],
+  cap: ['###', 'A', 'XXX'],
+}
+
 export function pieceFor(field: FieldName): Piece {
   return capFields.some(name => name === field) ? 'cap' : 'tube'
 }

@@ -15,6 +15,7 @@
 .printer-info { min-width: 210px; flex: 1; font-size: 14px; }
 .printer-info strong, .stock-name { font-weight: 610; }
 .printer-info span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.4; }
+.printer-info span:empty { margin-top: 0; }
 .printer-info .ok { color: #217455; }
 .printer-info .caution { color: var(--amber); }
 .printer-actions { flex-wrap: wrap; gap: 8px; margin-left: auto; }
@@ -112,12 +113,17 @@
   .print-tip { padding-block: 7px; font-size: 12px; line-height: 1.35; }
   .printer-panel { padding-block: 10px; gap: 7px; }
 }
-@container (max-width: 630px) {
+@container (max-width: 730px) {
   .printer-panel > svg { display: none; }
   .printer-panel .printer-info { display: flex; flex-wrap: wrap; column-gap: 10px; align-items: baseline; }
   .printer-actions { width: 100%; }
   .printer-actions button { flex: 1; padding-inline: 8px; }
   .printer-panel { gap: 8px; }
+}
+@container (max-width: 455px) {
+  .printer-actions { gap: 5px; }
+  .printer-actions button { padding-inline: 5px; font-size: 12px; }
+  .printer-actions .primary svg { display: none; }
 }
 @container workspace (max-height: 520px) {
   .printer-panel { padding-block: 6px; gap: 5px; }

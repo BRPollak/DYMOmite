@@ -107,7 +107,7 @@ async page => {
   try {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.reload()
-    for (const [name, text] of Object.entries({ 'Line 1': 'pBRP007', 'Line 2': 'Prep A', 'Line 3': 'BRP', 'Cap 1': '007' })) {
+    for (const [name, text] of Object.entries({ 'Line 1': 'pXXX007', 'Line 2': 'Prep A', 'Line 3': 'XXX', 'Cap 1': '007' })) {
       await page.getByRole('textbox', { name, exact: true }).fill(text)
     }
     await click('Batch')

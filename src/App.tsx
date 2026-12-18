@@ -58,6 +58,8 @@ export default function App() {
   // Until a workbook is loaded, Batch prints copies of the manual label.
   const draft = batch && workbook ? workbook : manual
   const { rows, selected, file, styles } = draft
+  const active = rows[selected]
+  const showExamples = !file && !active.lines.some(Boolean) && !active.cap.some(Boolean)
   function update(change: Partial<Draft>) {
     const save = file ? setWorkbook : setManual
     save({ ...draft, ...change })
@@ -122,7 +124,7 @@ export default function App() {
       </div>}
       <div className={'workspace' + (file ? ' has-batch' : '')}>
         <Editor key={file ? importId + '-' + selected : 'manual'}
-          row={rows[selected]} styles={styles} layout={layouts[selected]} batch={!!file}
+          row={active} styles={styles} layout={layouts[selected]} batch={!!file} showExamples={showExamples}
           onEdit={next => update({ rows: rows.map((row, i) => i === selected ? next : row) })}
           onStyle={(piece, change, mark) => {
             update({
@@ -131,7 +133,7 @@ export default function App() {
             })
           }} />
         <div className="workbench">
-          <Preview layout={layouts[selected]} />
+          <Preview layout={layouts[selected]} showExamples={showExamples} />
           {file && <Batch rows={rows} layouts={layouts} duplicates={duplicates} selected={selected} onSelect={index => update({ selected: index })}
             file={file} onClose={() => closeDialog.current?.showModal()} />}
           <Printer rows={rows} selected={selected} file={file} styles={styles} reading={reading} batch={batch}

@@ -12,11 +12,14 @@ async page => {
     await click(name)
   }
   const load = name => page.locator('input[type=file]').setInputFiles('tests/fixtures/' + name + '.xlsx')
-  let checks = 0, loseReply = false
+  let checks = 0, loseReply = false, paperEmpty = false
   const captures = []
   const route = intercepted => {
     const req = intercepted.request()
-    if (req.url().endsWith('/status')) return intercepted.fulfill({ json: { status: 24, ticket: 'fake-' + ++checks } })
+    if (req.url().endsWith('/status')) {
+      checks++
+      return intercepted.fulfill({ json: paperEmpty ? { status: 0x38 } : { status: 24, ticket: 'fake-' + checks } })
+    }
     captures.push(Number(req.headers()['x-dymo-pairs']))
     if (loseReply) return intercepted.abort()
     return intercepted.fulfill({ json: { submitted: true, pairs: captures.at(-1) } })
@@ -33,6 +36,28 @@ async page => {
   try {
     await page.setViewportSize({ width: 1220, height: 800 })
     await page.reload()
+    const mainPrinter = page.getByRole('region', { name: 'USB printer' })
+    const status = mainPrinter.locator('[role=status]')
+    check(await status.textContent() === '' && checks === 0, 'No idle status text or startup checks')
+    await click('Test connection')
+    await status.filter({ hasText: /^Ready$/ }).waitFor({ timeout: 3000 })
+    check(checks === 1 && captures.length === 0 && !await dialog.isVisible(), 'Status only in single mode')
+    paperEmpty = true
+    await click('Review and print label')
+    await dialog.getByText(/Out of labels/).waitFor({ timeout: 3000 })
+    check(checks === 2 && await checkbox.isDisabled() && !await dialog.locator('image').count(),
+      'Fresh review checks again and placeholders never generate a proof')
+    await click('Cancel')
+    await click('Batch')
+    await click('Test connection')
+    await status.filter({ hasText: /Out of labels/ }).waitFor({ timeout: 3000 })
+    paperEmpty = false
+    await click('Review and print batch')
+    await dialog.getByText('Ready', { exact: true }).waitFor({ timeout: 3000 })
+    check(checks === 4 && captures.length === 0 && await checkbox.isDisabled(),
+      'Batch review independently checks readiness and blocks blank labels')
+    await click('Cancel')
+    await click('Single label')
     await field('Cap 1').fill('123')
     for (const value of ['001\n002', 'A\tB']) {
       await field('Cap 1').evaluate((el, value) => {
@@ -69,6 +94,9 @@ async page => {
     check(/hidden row/i.test(warning) && /formula/i.test(warning) && /duplicate cap/i.test(warning), 'Workbook warnings')
     check(await button('Import batch').isDisabled(), 'Explicit confirmation for hidden rows and formulas')
     await checked('Import batch')
+    await click('Test connection')
+    await status.filter({ hasText: /^Ready$/ }).waitFor({ timeout: 3000 })
+    check(!captures.length, 'Status only with imported workbook')
     check(await canQuit(), 'Import alone does not require quit confirmation')
     await click('Next row')
     check(await button('2 to check').isVisible(), 'Both duplicates flagged')
@@ -98,7 +126,6 @@ async page => {
     }
     check(captures.join() === '1,99,1,99,1', 'Exact physical counts')
     check(!await button('Next batch').isVisible(), 'No next batch after completion')
-    const status = page.getByRole('region', { name: 'USB printer' }).getByRole('status')
     check((await status.innerText()).includes('Submitted'), 'Show success for current job')
     await field('Line 1').fill('changed')
     check(!(await status.innerText()).includes('Submitted'), 'No stale success after editing')

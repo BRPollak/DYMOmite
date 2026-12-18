@@ -8,6 +8,8 @@ The [desktop server](../desktop/server.ts) uses the same print handler as the Vi
 
 ## Local USB test
 
+**Test connection** on the single and batch screens makes one status request and displays the result for 30 seconds. It discards the ticket. Opening a review always makes a fresh check, even if the last manual check succeeded.
+
 The [Vite plugin](../server/printer.ts) serves four local operations during development and built preview. All require a loopback client, a matching local Host and Origin, a POST and an octet-stream body. The [Mac adapter](../server/usb.ts) compiles [dymo-usb.c](../scripts/dymo-usb.c) with Apple Clang in a private temporary directory on first use. Restart the server after editing the C source.
 
 - Opening a print review automatically posts an empty body to `/api/dymo/status`. The helper requires exactly one matching device and opens the interface without seizing it. It uses only the USB control request. If another app owns the printer, close that app. The review retries failed status checks every five seconds. A **Ready** reply issues a single-use ticket for that USB attachment, valid for five minutes. The visible review renews the ticket after four and a half minutes. A new check in any tab on the server replaces the previous one. A new ticket requires fresh confirmation.

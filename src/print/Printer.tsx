@@ -32,6 +32,8 @@ interface PrinterProps {
 
 export function Printer({ rows, selected, file, styles, reading, batch, importId }: PrinterProps) {
   const [printer, setPrinter] = useState<PrinterState | null>(null)
+  const [connection, setConnection] = useState<Pick<PrinterState, 'text' | 'tone'> | null>(null)
+  const [checking, setChecking] = useState(false)
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const [review, setReview] = useState<ReviewMode | null>(null)
@@ -47,12 +49,34 @@ export function Printer({ rows, selected, file, styles, reading, batch, importId
     setPrinter(current => current?.tone === 'ok' && !current.ticket ? null : current)
   }, [rows, selected, file, styles, batch, importId])
   const issue = useMemo(() => file && workbookError(rows), [file, rows])
-  const blocked = reading || busy || !!issue
+  const blocked = reading || busy || checking || !!issue
   const stopped = printer?.stoppedAt !== undefined
   const stoppedText = batch ? 'Batch stopped' : 'Printing stopped'
   const autoCheck = !!review && !busy && !printer?.uncertain && !stopped
 
+  // A manual check is a short-lived status display. Discard its ticket so
+  // the next review always checks again before allowing confirmation.
+  async function testConnection() {
+    if (checking || busy || review) return
+    setChecking(true)
+    setConnection(null)
+    setPrinter(current => current?.tone === 'ok' ? null : current)
+    try {
+      const { text, tone } = await requestPrinter()
+      setConnection({ text, tone })
+    } finally {
+      setChecking(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!connection) return
+    const timer = window.setTimeout(() => setConnection(null), 30_000)
+    return () => window.clearTimeout(timer)
+  }, [connection])
+
   function openReview(mode: ReviewMode) {
+    setConnection(null)
     setPrinter(null)
     setReview(mode)
   }
@@ -116,9 +140,11 @@ export function Printer({ rows, selected, file, styles, reading, batch, importId
     }
   }
 
-  const status = (text: string) => <div className="printer-info">
+  const status = (text?: string, tone = printer?.tone) => <div className="printer-info">
     <strong>{model}</strong>
-    <span className={issue ? 'caution' : printer?.tone} role="status">{text}</span>
+    <span className={tone} role="status">{text}</span>
+    {issue && <span className="caution">Printing blocked. {issue}</span>}
+    {connection && (stopped || printer?.uncertain) && <span className="caution">{printer.text}</span>}
   </div>
 
   const shared: ReviewProps = {
@@ -144,8 +170,11 @@ export function Printer({ rows, selected, file, styles, reading, batch, importId
     </div>
     <section className="printer-panel row" aria-label="USB printer">
       <PrinterIcon size={21} />
-      {status(issue ? 'Printing blocked. ' + issue : printer?.text ?? 'Automatic check on review')}
+      {status(checking ? 'Checking printer…' : connection?.text ?? printer?.text,
+        connection?.tone ?? printer?.tone)}
       <div className="row printer-actions">
+        <button className="button secondary" disabled={checking || busy || !!review}
+          onClick={testConnection}>Test connection</button>
         <button className="button secondary" disabled={blocked} onClick={() => openReview('test')}>
           Test print
         </button>

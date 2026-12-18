@@ -21,11 +21,11 @@ describe('Excel import', () => {
     const { rows, errors } = await readFile('public/DYMOmite-template.xlsx')
     expect(errors).toEqual([])
     expect(rows).toEqual([
-      { row: 2, lines: ['pBRP007', 'Prep A', 'BRP'], cap: ['007', '', ''], copies: 2 },
-      { row: 3, lines: ['pBRP008', 'Prep B', 'BRP'], cap: ['008', 'B', 'BRP'], copies: 1 },
+      { row: 2, lines: ['pXXX007', 'Prep A', 'XXX'], cap: ['007', '', ''], copies: 2 },
+      { row: 3, lines: ['pXXX008', 'Prep B', 'XXX'], cap: ['008', 'B', 'XXX'], copies: 1 },
     ])
     expect(planBatch(rows, 1, 3).map(item => item.row.cap)).toEqual([
-      ['007', '', ''], ['007', '', ''], ['008', 'B', 'BRP'],
+      ['007', '', ''], ['007', '', ''], ['008', 'B', 'XXX'],
     ])
   })
 

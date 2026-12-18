@@ -1,23 +1,28 @@
 import { useId } from 'react'
 import { CircleCheck, TriangleAlert } from 'lucide-react'
-import { formatPoints, mmPerPoint, stock, underline, type PairLayout } from './layout'
-import type { Piece } from './model'
+import { formatPoints, layoutPair, mmPerPoint, stock, underline, type PairLayout } from './layout'
+import { measure } from './measure'
+import { defaultStyle, placeholders, type Piece } from './model'
 
 const { width, height, diameter, gap } = stock
 const capLeft = width + gap
 const capX = capLeft + diameter / 2
+const exampleLayout = layoutPair({ row: 1, copies: 1, ...placeholders },
+  { tube: defaultStyle, cap: defaultStyle }, measure)
 
 interface PreviewProps {
   layout: PairLayout
+  showExamples: boolean
 }
 
-function Pair({ layout }: PreviewProps) {
+function Pair({ layout, showExamples }: PreviewProps) {
   const uid = useId()
   function text(piece: Piece, centerX: number) {
-    const { points, lines } = layout[piece]
+    const { points, lines } = (showExamples ? exampleLayout : layout)[piece]
     const em = (points ?? 0) * mmPerPoint
     return <g clipPath={`url(#${uid}-${piece})`}>
       <g data-piece={piece} transform={`translate(${centerX} ${height / 2})`}
+        aria-hidden={showExamples || undefined} className={showExamples ? 'example-text' : undefined}
         fontSize={em} fontFamily="Arial, sans-serif" fill="black" textRendering="geometricPrecision">
         {lines.map(({ x, y, runs }, index) => <g key={index}>
           <text x={x} y={y} style={{ whiteSpace: 'pre' }}>
@@ -48,14 +53,14 @@ function Pair({ layout }: PreviewProps) {
   </svg>
 }
 
-export function Preview({ layout }: PreviewProps) {
+export function Preview({ layout, showExamples }: PreviewProps) {
   const problems = (['tube', 'cap'] as const).filter(piece => layout[piece].issues.length)
   const populated = Number(!!layout.tube.points) + Number(!!layout.cap.points)
 
   return <section className="panel preview" aria-label="Live preview">
     <h2 className="preview-head"><span className="live-dot" />Live preview</h2>
     <div className="canvas">
-      <Pair layout={layout} />
+      <Pair layout={layout} showExamples={showExamples} />
     </div>
     <div className="preview-info row">
       <span className={'fit-status row' + (problems.length ? ' caution' : '')} role="status">

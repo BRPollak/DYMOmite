@@ -6,6 +6,8 @@ Run the [browser checks](labelwriter-450-turbo.md#repeat-the-simulated-print-tes
 
 ## v1.0.2 release checks
 
+The refreshed installer also passed checks for all six placeholder fields, an empty print proof and the optional **Test connection** action in both modes. The tests changed the simulated paper status between a manual check and a review to verify that the review checks independently.
+
 On Apple silicon with macOS 26.6.2, all 66 automated tests and six Chrome scripts passed. The browser checks covered 120 window layouts, 96 sample rows and a simulated 201-label workbook. The latter included a copy boundary between labels 100 and 101, a one-label final range and a separate lost-reply trial.
 
 The packaged code ran in an isolated Electron profile. Checks included blank startup, restoring calibration after a restart, restoring defaults, importing the template, keeping Undo within one row and handling both choices when quitting with unsaved edits. The disk image passed checksum and image verification. The mounted app and USB helper passed signature verification.

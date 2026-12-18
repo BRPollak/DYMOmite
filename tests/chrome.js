@@ -54,9 +54,26 @@ async page => {
   await page.reload()
   await field('Cap 1').waitFor()
   await page.evaluate(() => document.fonts.ready)
-  equal(await text('tube'), [], 'Start with a blank tube')
-  equal(await text('cap'), [], 'Start with a blank cap')
-  check((await field('Cap 1').getAttribute('aria-placeholder')).includes('007'), 'Example is a placeholder')
+  const examples = ['pXXX###', 'Prep A', 'XXX', '###', 'A', 'XXX']
+  const fields = page.getByRole('textbox')
+  equal(await fields.allTextContents(), Array(6).fill(''), 'All six fields start empty')
+  equal(await fields.evaluateAll(inputs => inputs.map(el => el.getAttribute('aria-placeholder'))),
+    examples, 'Anonymous field examples')
+  equal(await svg.locator('text').allTextContents(), examples, 'Matching live examples')
+  check(await svg.locator('text').evaluateAll(lines => lines.every(el => {
+    const [r, g, b] = getComputedStyle(el).fill.match(/\d+/g).map(Number)
+    return Math.min(r, g, b) > 110 && Math.max(r, g, b) < 215 && Math.abs(r - b) < 25
+  })), 'Example text is gray')
+  await capture('blank')
+  for (const name of ['Line 1', 'Line 2', 'Line 3', 'Cap 1', 'Cap 2', 'Cap 3']) {
+    await field(name).fill('Z')
+    equal(await fields.evaluateAll(inputs => inputs.every(el => !el.hasAttribute('aria-placeholder'))),
+      true, 'Typing in ' + name + ' hides all field placeholders')
+    equal(await svg.locator('text').allTextContents(), ['Z'], 'No other preview text after editing ' + name)
+    equal(await svg.locator('text').evaluate(el => getComputedStyle(el).fill), 'rgb(0, 0, 0)', 'Black label text')
+    await field(name).fill('')
+    equal(await svg.locator('text').allTextContents(), examples, 'Clear restores gray examples')
+  }
   check(await page.getByText('v1.0.2', { exact: true }).isVisible(), 'Version visible')
   const example = async () => {
     for (const [name, text] of Object.entries({ 'Line 1': 'pBRP007', 'Line 2': 'Prep A', 'Line 3': 'BRP', 'Cap 1': '007' })) {
@@ -177,17 +194,17 @@ async page => {
   await capture('import')
   await click('Import batch')
   await click('Next row')
-  equal(await text('cap'), ['008', 'B', 'BRP'], 'Import all three cap lines')
+  equal(await text('cap'), ['008', 'B', 'XXX'], 'Import all three cap lines')
   await field('Line 2').fill('Prep B edited')
   await field('Line 2').blur()
   equal(await grid(), [
-    ['2', 'pBRP007', 'Prep A', 'BRP', '007', '', '', '2'],
-    ['3', 'pBRP008', 'Prep B edited', 'BRP', '008', 'B', 'BRP', '1'],
+    ['2', 'pXXX007', 'Prep A', 'XXX', '007', '', '', '2'],
+    ['3', 'pXXX008', 'Prep B edited', 'XXX', '008', 'B', 'XXX', '1'],
   ], 'Edit only selected row')
   equal((await grid()).flatMap(row => Array(Number(row[7])).fill(row[4])), ['007', '007', '008'], 'Label order')
   await capture('edited')
   await field('Cap 2').fill('C')
-  equal((await grid())[1].slice(4, 7), ['008', 'C', 'BRP'], 'Edit one imported cap line')
+  equal((await grid())[1].slice(4, 7), ['008', 'C', 'XXX'], 'Edit one imported cap line')
   await select('Cap 1', 2, 3)
   await click('Cap italic')
   await click('Tube bold')
@@ -198,13 +215,13 @@ async page => {
   equal(await styled('tube', bold), [], 'Workbook styles stay in the batch')
   await field('Cap 1').fill('123')
   await click('Batch')
-  equal(await text('tube'), ['pBRP008', 'Prep B edited', 'BRP'], 'Restore selected row and edits')
-  equal(await text('cap'), ['008', 'C', 'BRP'], 'Restore multiline cap edits')
+  equal(await text('tube'), ['pXXX008', 'Prep B edited', 'XXX'], 'Restore selected row and edits')
+  equal(await text('cap'), ['008', 'C', 'XXX'], 'Restore multiline cap edits')
   equal(await styled('cap', italic), ['8'], 'Restore workbook selection formatting')
   await click('Previous row')
-  equal(await text('tube'), ['pBRP007', 'Prep A', 'BRP'], 'First two copies unaffected')
+  equal(await text('tube'), ['pXXX007', 'Prep A', 'XXX'], 'First two copies unaffected')
   equal(await styled('cap', italic), [], 'Selection stays on its row')
-  equal(await styled('tube', bold), ['pBRP007', 'Prep A', 'BRP'], 'Batch-wide bold')
+  equal(await styled('tube', bold), ['pXXX007', 'Prep A', 'XXX'], 'Batch-wide bold')
   await click('Tube bold')
   await click('Next row')
   equal(await styled('cap', italic), ['8'], 'Selection survives navigation')

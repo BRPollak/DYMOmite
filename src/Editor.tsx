@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Bold, Circle, Eraser, Info, Italic, RectangleHorizontal, Underline } from 'lucide-react'
 import { defaultPoints, type PieceLayout } from './layout'
 import { clearFormatting, editField, formatSelection, isApplied, type SelectionRange } from './formatting'
-import { capFields, pieceFor, tubeFields, type LabelRow, type Mark, type Piece, type Styles, type TextStyle } from './model'
+import { capFields, pieceFor, placeholders, tubeFields, type LabelRow, type Mark, type Piece, type Styles, type TextStyle } from './model'
 import { selectedText, TextField } from './TextField'
 
 const marks = { bold: Bold, italic: Italic, underline: Underline }
@@ -69,9 +69,10 @@ interface EditorProps {
   onEdit: (row: LabelRow) => void
   onStyle: (piece: Piece, change: Partial<TextStyle>, mark?: Mark) => void
   batch: boolean
+  showExamples: boolean
 }
 
-export function Editor({ row, styles, layout, onEdit, onStyle, batch }: EditorProps) {
+export function Editor({ row, styles, layout, onEdit, onStyle, batch, showExamples }: EditorProps) {
   const [selection, setSelection] = useState<SelectionRange>()
   useEffect(() => {
     const update = () => setSelection(selectedText())
@@ -117,6 +118,7 @@ export function Editor({ row, styles, layout, onEdit, onStyle, batch }: EditorPr
           {fields.map((field, index) => {
             const problem = issues.some(issue => issue.field === field)
             return <TextField key={field} field={field} text={values[index]} problem={problem}
+              placeholder={showExamples ? (tube ? placeholders.lines : placeholders.cap)[index] : undefined}
               style={style} formatting={row.formatting?.[field]} onToggle={toggle}
               onEdit={(value, caret) => onEdit(editField(row, field, value, caret))} />
           })}
