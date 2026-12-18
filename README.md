@@ -121,10 +121,20 @@ Choose **Apply settings** and print another **Calibration** label. Check the act
 
 ### Check the roll measurements
 
-- **Label spacing** (48–76.2 mm) — If the offset grows along the strip, measure from the first to the sixth consecutive registration mark and divide by five. For example, 300 mm across five gaps gives **60 mm**.
-- **Backing width** (14–30 mm) — Measure the paper backing from edge to edge, including both margins. This sets the width of the preview without changing either print center.
+If the print shifts farther off-center with each label, check **Label spacing**. If the offset stays the same, [adjust the tube or cap center](#center-the-tube-or-cap-text).
 
-**Restore photo settings** loads the estimated Andwin defaults. **Use Mac template** loads an alternate set of measurements. Applied settings affect both single labels and batches. Write down your working values before quitting, since the app resets them at startup.
+![Six consecutive registration marks span five gaps. The width arrow runs across the full backing, including the margins above and below the labels.](docs/images/roll-measurements.svg)
+
+Lay the strip flat. In **Test print → [Adjust roll settings](docs/images/settings.png)**, change only the values that differ from your roll.
+
+- **Label spacing** (48–76.2 mm) — Count six consecutive registration marks or holes. Measure from the center of the first to the center of the sixth. Divide by **5** and enter the result. For example, if the five gaps span 300 mm, enter **60**.
+- **Backing width** (14–30 mm) — Measure straight across the paper from edge to edge, including both margins. Enter the full width. This changes the preview width and leaves both print centers in place.
+
+Choose **Apply settings**, then print a few **Calibration** labels without tearing the strip. Check that the text stays centered from one label to the next.
+
+**Restore photo settings** loads the estimated Andwin defaults. **Use Mac template** loads [alternate measurements](docs/labelwriter-450-turbo.md#calibrating-the-roll). Both presets replace all six fields, including the tube and cap centers.
+
+Single labels and batches share the applied settings. **Write down your working values before quitting.** The app restores the Andwin defaults at startup.
 
 ## Troubleshooting
 

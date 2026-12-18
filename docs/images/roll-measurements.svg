@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="716" viewBox="0 0 800 716"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Measuring label spacing and backing width</title>
+  <desc id="desc">The centers of six consecutive registration marks span five gaps.
+    In this example, 300 mm divided by five gives a label spacing of 60 mm.
+    Measure backing width across the paper, including both margins. Changing the
+    width leaves the tube and cap print centers in place. Both presets replace all six
+    fields. Apply the settings, test consecutive labels and record the values before quitting.</desc>
+  <defs>
+    <!-- One tube and cap between consecutive marks, with the strip held upright. -->
+    <g id="pair" fill="#fff" stroke="#8492a4" stroke-width="1.5">
+      <rect x="10" y="14" width="86" height="29" rx="7"/>
+      <circle cx="113" cy="28.5" r="11"/>
+    </g>
+    <g id="mark">
+      <rect x="-5" y="34" width="10" height="18" rx="4"/>
+      <path d="M0 56v9" stroke="currentColor" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <rect width="800" height="716" rx="16" fill="#f4f6f9"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#192231">
+    <g font-weight="bold">
+      <text x="30" y="42" font-size="28" fill="#116784">Label spacing</text>
+      <text x="770" y="41" text-anchor="end" font-size="22">48–76.2 mm</text>
+    </g>
+    <text x="30" y="76" font-size="21">Measure between the centers of registration marks 1 and 6.</text>
+
+    <!-- The dimension line ends at the centerline of each outer slot. -->
+    <g stroke="#116784" fill="none">
+      <path d="M60 102V134 M740 102V134" stroke-width="2" stroke-dasharray="5 4"/>
+      <path d="M65 112H268 M532 112H735 M76 104l-12 8 12 8 M724 104l12 8-12 8"
+            stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="400" y="120" text-anchor="middle" font-size="24" font-weight="bold" fill="#116784">300 mm (example)</text>
+    <g transform="translate(60 134)">
+      <rect x="-30" width="740" height="58" rx="3" fill="#e6ebf1" stroke="#bac6d4" stroke-width="1.5"/>
+      <use href="#pair"/>
+      <use href="#pair" x="136"/>
+      <use href="#pair" x="272"/>
+      <use href="#pair" x="408"/>
+      <use href="#pair" x="544"/>
+      <path d="M0 0v31 M680 0v31" stroke="#116784" stroke-width="2" stroke-dasharray="5 4"/>
+      <g fill="currentColor" color="#46566b">
+        <use href="#mark" color="#116784"/>
+        <use href="#mark" x="136"/>
+        <use href="#mark" x="272"/>
+        <use href="#mark" x="408"/>
+        <use href="#mark" x="544"/>
+        <use href="#mark" x="680" color="#116784"/>
+      </g>
+    </g>
+    <g text-anchor="middle" font-size="20" font-weight="bold">
+      <circle cx="60" cy="216" r="15" fill="#116784"/>
+      <circle cx="740" cy="216" r="15" fill="#116784"/>
+      <text x="60" y="223" fill="#fff">1</text>
+      <text x="196" y="223">2</text>
+      <text x="332" y="223">3</text>
+      <text x="468" y="223">4</text>
+      <text x="604" y="223">5</text>
+      <text x="740" y="223" fill="#fff">6</text>
+      <text x="400" y="262" font-size="26">300 mm ÷ 5 gaps = <tspan fill="#116784">60 mm</tspan></text>
+    </g>
+
+    <path d="M30 286H770" stroke="#cbd4df" stroke-width="2"/>
+    <g font-weight="bold">
+      <text x="30" y="330" font-size="28" fill="#bf410e">Backing width</text>
+      <text x="770" y="329" text-anchor="end" font-size="22">14–30 mm</text>
+    </g>
+
+    <!-- The arrow spans the backing, including the paper above and below the die cut. -->
+    <g transform="translate(78 352)">
+      <rect width="336" height="136" rx="3" fill="#e6ebf1" stroke="#bac6d4" stroke-width="1.5"/>
+      <rect x="24" y="34" width="212" height="68" rx="17" fill="#fff" stroke="#8492a4" stroke-width="2"/>
+      <circle cx="281" cy="68" r="26" fill="#fff" stroke="#8492a4" stroke-width="2"/>
+      <g stroke="#bf410e" fill="none">
+        <path d="M-48 0H336M-48 136H336" stroke-width="2"/>
+        <path d="M-30 5V131 M-38 16l8-12 8 12 M-38 120l8 12 8-12"
+              stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g text-anchor="middle" font-weight="bold" font-size="18">
+        <text x="168" y="23" fill="#a83a0d">Margin</text>
+        <text x="168" y="125" fill="#a83a0d">Margin</text>
+        <text x="130" y="75" font-size="21">TEST 007</text>
+        <text x="281" y="74">007</text>
+      </g>
+      <path d="M130 42v7m0 38v7M281 48v5m0 30v5" stroke="#192231" stroke-width="2"/>
+    </g>
+    <g font-size="21">
+      <text x="448" y="378" font-weight="bold">Measure edge to edge.</text>
+      <text x="448" y="406">Include both paper margins.</text>
+      <text x="448" y="451">The preview width changes.</text>
+      <text x="448" y="479">Both print centers stay fixed.</text>
+    </g>
+
+    <path d="M30 512H770 M400 538V594" stroke="#cbd4df" stroke-width="2"/>
+    <g font-size="21">
+      <text x="30" y="559" font-weight="bold">Restore photo settings</text>
+      <text x="30" y="588">Estimated Andwin defaults</text>
+      <text x="448" y="559" font-weight="bold">Use Mac template</text>
+      <text x="448" y="588">Alternate measurements</text>
+    </g>
+    <path d="M0 616H800V700Q800 716 784 716H16Q0 716 0 700Z" fill="#192231"/>
+    <g fill="#fff">
+      <text x="30" y="655" font-size="23">Choose <tspan font-weight="bold">Apply settings</tspan>, then test a few labels in a row.</text>
+      <text x="30" y="689" font-size="20">Single labels and batches share these values. Note them before quitting.</text>
+    </g>
+  </g>
+</svg>
