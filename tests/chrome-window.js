@@ -9,8 +9,10 @@ async page => {
   const button = name => page.getByRole('button', { name, exact: true })
   const click = name => button(name).click({ timeout: 3000 })
   const dialog = page.getByRole('dialog')
-  const ready = () => dialog.getByText('Ready', { exact: true }).waitFor({ timeout: 3000 })
+  const inline = page.getByRole('region', { name: 'USB printer' })
+  const ready = (scope = dialog) => scope.getByText('Ready', { exact: true }).waitFor({ timeout: 3000 })
   const consent = dialog.getByRole('checkbox')
+  const confirm = inline.getByRole('checkbox')
   let checks = 0, submissions = 0, views = 0
   const route = intercepted => {
     if (intercepted.request().url().endsWith('/status')) {
@@ -40,7 +42,7 @@ async page => {
               panel.scrollWidth > panel.clientWidth + 1) problems.push(panel.className)
         }
         for (const control of document.querySelectorAll(
-          '.field, .preview > .canvas, .batch-panel .table-wrap, .printer-actions button, dialog[open] .modal-actions button'
+          '.field, .preview > .canvas, .batch-panel .table-wrap, .printer-actions button, .single-actions button, .single-copies input, dialog[open] .modal-actions button'
         )) {
           const rect = control.getBoundingClientRect()
           if (rect.height < 22 || rect.bottom > innerHeight || rect.right > innerWidth) problems.push(control.className)
@@ -62,22 +64,24 @@ async page => {
     await button('Test print').waitFor()
     await page.evaluate(() => document.fonts.ready)
     await fits('Single label')
-    await click('Review and print label')
-    await ready()
-    await fits('Single review')
-    await consent.check()
+    await confirm.check()
+    await inline.getByRole('spinbutton', { name: 'Copies' }).fill('100')
+    await fits('Single label with 100 copies')
+    check(!checks && !submissions, 'Editing a single label makes no USB requests')
+    await click('Print first label')
+    await ready(inline)
+    await fits('Inspect first copy inline')
     await page.clock.fastForward(5 * 60_000)
-    await ready()
-    check(checks === 2 && !await consent.isChecked() && await button('Print 1 label').isDisabled(),
-      'A long review must renew the ticket and require confirmation again')
-    await dialog.getByRole('spinbutton', { name: 'Copies' }).fill('100')
-    await dialog.getByText('100 labels selected.').waitFor()
-    await fits('Single review with 100 copies')
+    await ready(inline)
+    check(checks === 3 && await confirm.isChecked() && await button('Print remaining 99 labels').isEnabled(),
+      'A long inspection renews the printer ticket without clearing confirmation')
     await click('Cancel')
     await page.clock.fastForward(5 * 60_000)
-    check(checks === 2 && submissions === 0, 'Closing a review stops automatic checks')
+    check(checks === 3 && submissions === 1 && await button('Print 1 label').isEnabled(),
+      'Canceling stops automatic checks and returns to one copy')
     await click('Test print')
     await ready()
+    check(await consent.isChecked(), 'Test print shares the Single label confirmation')
     await fits('Test print')
     await click('Adjust roll settings')
     await page.getByRole('spinbutton', { name: 'Label spacing' }).fill('10')
@@ -96,12 +100,12 @@ async page => {
     await ready()
     await dialog.locator('image').waitFor()
     await fits('Batch with small text')
-    await consent.check()
+    check(await consent.isChecked(), 'Batch shares the Single label confirmation')
     await click('Print first label')
     await button('Print remaining 95 labels').waitFor()
     await ready()
     await fits('Verify first label')
-    check(!await consent.isChecked() && submissions === 1, 'Only the inspected label was submitted')
+    check(await consent.isChecked() && submissions === 2, 'Only the inspected labels were submitted')
     await click('Cancel')
     await page.getByRole('spinbutton', { name: 'Cap point size' }).fill('40')
     await page.getByRole('spinbutton', { name: 'Tube point size' }).fill('40')

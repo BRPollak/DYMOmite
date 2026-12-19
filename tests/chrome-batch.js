@@ -31,7 +31,6 @@ async page => {
   }
   const verify = async () => {
     await dialog.getByText('Ready', { exact: true }).waitFor({ timeout: 7000 })
-    check(!await consent.isChecked(), 'A printer check must not approve the batch')
   }
   // Read the displayed PNG independently of the app’s packing code.
   async function pixels() {
@@ -83,21 +82,20 @@ async page => {
   async function firstStep(count, proof) {
     const before = captures.length
     const ticket = checks
-    check(await printFirst.isDisabled(), 'Require deliberate confirmation')
-    await consent.check()
+    check(await consent.isChecked() && await printFirst.isEnabled(), 'Keep confirmation across runs')
     await printFirst.click({ timeout: 5000 })
     await remaining(count - 1).waitFor({ timeout: 5000 })
     await dialog.getByText(paperEmpty ? /Out of labels/ : /^Ready$/).waitFor({ timeout: 5000 })
     check(checks === ticket + 1 && captures.length === before + 1, 'Only one label, then recheck')
     verifyJob(captures[before], 1, [proof], ticket)
-    check(!await consent.isChecked() && await remaining(count - 1).isDisabled(), 'Require a new confirmation')
+    check(await consent.isChecked() && await remaining(count - 1).isDisabled() === paperEmpty,
+      'Keep confirmation but require a ready printer for the rest')
     check(await dialog.getByRole('spinbutton').evaluateAll(inputs => inputs.every(el => el.disabled)), 'Lock the plan')
     check(matches(await pixels(), proof), 'Return to the submitted first label for inspection')
   }
   async function finish(count, proofs) {
     const before = captures.length
     const ticket = checks
-    await consent.check()
     await remaining(count - 1).click({ timeout: 5000 })
     await dialog.waitFor({ state: 'hidden', timeout: 10000 })
     check(captures.length === before + 1 && checks === ticket, 'Exactly one submission for the remainder')
@@ -114,7 +112,8 @@ async page => {
     await review()
     const text = await dialog.innerText()
     check(!/pair|tube first|dpi|dots|guides|Andwin|\bmm\b/i.test(text) && text.includes('Tube/cap combo'), 'Concise review')
-    check(text.includes('I confirmed the label positioning is correct and label quantity is sufficient.'), 'Confirmation')
+    check(text.includes('enough labels for this session'), 'Explain the session confirmation')
+    check(!await consent.isChecked() && await printFirst.isDisabled(), 'A printer check alone cannot enable printing')
     const copies = number('Copies')
     check(await copies.inputValue() === '3' && await consent.isEnabled(), 'Three manual copies by default')
     const first = await pixels()
@@ -128,10 +127,10 @@ async page => {
     await consent.check()
     await copies.fill('4')
     await ready()
-    check(!await consent.isChecked() && await printFirst.isDisabled(), 'Copies revoke approval')
+    check(await consent.isChecked() && await printFirst.isEnabled(), 'Changing copies keeps confirmation')
     for (const value of ['0', '1.5', '101']) {
       await copies.fill(value)
-      check(await consent.isDisabled() && await image.count() === 0, 'Invalid count ' + value)
+      check(await consent.isDisabled() && await printFirst.isDisabled() && await image.count() === 0, 'Invalid count ' + value)
     }
     await copies.fill('3')
     await ready()
@@ -165,10 +164,9 @@ async page => {
     check(checks === 4 && captures.length === 2, 'Import and navigation are passive')
     const start = number('First label')
     check(await start.inputValue() === '1' && await number('Last label').inputValue() === '3', 'Whole workbook')
-    await consent.check()
     await start.fill('2')
     await ready()
-    check(!await consent.isChecked() && await printFirst.isDisabled(), 'Range revokes approval')
+    check(await consent.isChecked() && await printFirst.isEnabled(), 'Changing the workbook range keeps confirmation')
     await start.fill('1')
     await ready()
     await page.screenshot({ path: 'output/playwright/batch-print.png' })
@@ -179,7 +177,6 @@ async page => {
 
     await review()
     loseReply = true
-    await consent.check()
     await click('Print first label')
     await dialog.getByText(/unknown|uncertain/i).first().waitFor({ timeout: 4000 })
     check(checks === 6 && captures.length === 5 && await printFirst.isDisabled(), 'Never advance on lost first reply')
@@ -199,7 +196,6 @@ async page => {
     await review()
     await start.fill('3')
     await ready()
-    await consent.check()
     await click('Print 1 label')
     await dialog.waitFor({ state: 'hidden', timeout: 4000 })
     check(captures.length === 8 && checks === 10, 'One label needs one submission and no recheck')
@@ -210,10 +206,8 @@ async page => {
     await click('Cancel')
     check(captures.length === 9, 'Cancel after first label stops the run')
     await review()
-    check(await printFirst.isDisabled() && !await consent.isChecked(), 'Reopening starts a new review')
     await firstStep(3, first)
     loseReply = true
-    await consent.check()
     await remaining(2).click()
     await dialog.getByText(/unknown|uncertain/i).first().waitFor({ timeout: 4000 })
     check(captures.length === 11 && !await remaining(2).isVisible(), 'No retry after lost final reply')

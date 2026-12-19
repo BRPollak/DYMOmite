@@ -4,7 +4,7 @@ Design and print matching **tube and cap labels** on a Mac. Type one label, make
 
 ## Download DYMOmite
 
-**[Download DYMOmite v1.0.2 for Mac (.dmg)](https://github.com/BRPollak/DYMOmite/releases/download/v1.0.2/DYMOmite-v1.0.2-macOS-arm64.dmg)** · [Release notes](https://github.com/BRPollak/DYMOmite/releases/tag/v1.0.2) · [SHA-256 checksum](https://github.com/BRPollak/DYMOmite/releases/download/v1.0.2/DYMOmite-v1.0.2-macOS-arm64.dmg.sha256)
+**[Download DYMOmite v1.0.3 for Mac (.dmg)](https://github.com/BRPollak/DYMOmite/releases/download/v1.0.3/DYMOmite-v1.0.3-macOS-arm64.dmg)** · [Release notes](https://github.com/BRPollak/DYMOmite/releases/tag/v1.0.3) · [SHA-256 checksum](https://github.com/BRPollak/DYMOmite/releases/download/v1.0.3/DYMOmite-v1.0.3-macOS-arm64.dmg.sha256)
 
 | What you need | Details |
 | --- | --- |
@@ -16,11 +16,11 @@ DYMOmite runs offline after installation. You don't need a GitHub account, a sep
 
 [Install](#install-on-mac) · [First test](#test-the-alignment) · [Single label](#print-a-single-label) · [Excel batches](#prepare-an-excel-batch) · [Calibration](#adjust-the-roll-settings) · [Troubleshooting](#troubleshooting)
 
-![An empty label with gray examples in the editor and live preview, and Test connection beside Test print](docs/images/editor.png)
+![Single label editor with the roll confirmation, Copies field and Print 1 label button below the live preview](docs/images/editor.png)
 
 ## Install on Mac
 
-1. **Download** [DYMOmite-v1.0.2-macOS-arm64.dmg](https://github.com/BRPollak/DYMOmite/releases/download/v1.0.2/DYMOmite-v1.0.2-macOS-arm64.dmg). On the release page, choose the file ending in `.dmg` under **Assets**. You can skip the source code archives.
+1. **Download** [DYMOmite-v1.0.3-macOS-arm64.dmg](https://github.com/BRPollak/DYMOmite/releases/download/v1.0.3/DYMOmite-v1.0.3-macOS-arm64.dmg). On the release page, choose the file ending in `.dmg` under **Assets**. You can skip the source code archives.
 2. **Install.** Double-click the downloaded disk image and drag **DYMOmite.app** onto the **Applications** folder in the window that opens.
 3. **Open.** Eject the disk image in Finder. Open **Applications** and double-click **DYMOmite**.
 
@@ -29,7 +29,7 @@ DYMOmite runs offline after installation. You don't need a GitHub account, a sep
 > [!IMPORTANT]
 > The developer does not have a paid Apple Developer Program membership. DYMOmite has no Apple Developer ID signature and **has not been notarized by Apple**. macOS may say it cannot verify the developer or check the app for malicious software.
 >
-> Only continue if you trust the [official download](https://github.com/BRPollak/DYMOmite/releases/tag/v1.0.2) and are confident it hasn't been altered. If macOS says the app **will damage your computer** or **is damaged**, stop and do not override the warning.
+> Only continue if you trust the [official download](https://github.com/BRPollak/DYMOmite/releases/tag/v1.0.3) and are confident it hasn't been altered. If macOS says the app **will damage your computer** or **is damaged**, stop and do not override the warning.
 
 1. Try opening **DYMOmite** from Applications, then dismiss the verification warning.
 2. Go to **Apple menu → System Settings → Privacy & Security**. Scroll down to **Security**.
@@ -39,14 +39,16 @@ If the button is missing, try opening DYMOmite again and return to these setting
 
 ## Test the alignment
 
-**Test connection** is available on both **Single label** and **Batch**. It checks the USB printer without feeding a label. The result appears beside the printer name for 30 seconds. You can skip this step because each print review automatically checks again.
+**Test connection** is available on both **Single label** and **Batch**. It checks the USB printer without feeding a label. The result appears beside the printer name for 30 seconds. This step is optional. DYMOmite checks the printer when you print from the editor or open a print review.
+
+**Confirm the roll once per session.** Before your first print, check the label position and make sure you have enough labels. Tick the box below the live preview or in the print review. It stays checked across **Test print**, **Single label** and **Batch** until you clear it or close DYMOmite. Each print still requires a click.
 
 > [!TIP]
 > **Print a test label first and leave it attached.** The first label after tearing off a strip may be off-center. Keep the strip attached until you finish the next run.
 
 1. Turn on the printer, connect it to the Mac and load the roll. Check that each tube and cap pair has a registration mark or hole.
 2. Choose **Test print → Calibration**. The [test preview](docs/images/proof.png) shows `TEST 007` on the tube and `007` on the cap with center marks. Opening the preview checks the printer automatically without feeding a label.
-3. When the printer shows **Ready**, check the proof and the roll, tick the confirmation box and choose **Print 1 label**.
+3. Inspect the proof, tick the box if needed and choose **Print 1 label**.
 4. Inspect both pieces. If the text stays off-center on subsequent labels, [adjust the roll settings](#adjust-the-roll-settings) before printing a batch.
 
 To test your own text, select **Current label** or **Row N** in the test window. A test uses one extra label and leaves your batch quantity unchanged.
@@ -56,14 +58,14 @@ To test your own text, select **Current label** or **Row N** in the test window.
 1. Open **Single label**. Gray examples appear in the empty fields and live preview. They disappear together as soon as you type in any field and return when you clear both pieces. They never print. Type or paste one line at a time, up to three lines each for the tube and cap. You can leave one piece blank.
 2. Select text to make it **bold**, *italic* or underlined using the toolbar or **⌘B**, **⌘I** and **⌘U**. With no selection, the buttons format the whole tube or cap.
 3. **Auto** starts at 12 pt and shrinks the text to fit. Enter a point size for manual control or click **Auto** to restore fitting. The live preview shows the print sizes. Resolve any clipping warnings before printing.
-4. Choose **Review and print label**. **Copies** starts at 1. Enter up to 100 copies, inspect the proof and confirm when the printer is ready.
-5. For one copy, choose **Print 1 label**. For several copies, follow the [two-step printing instructions](#print-a-batch).
+4. Check the live preview and tick the roll confirmation box below it if needed. Leave **Copies** at 1 and click **Print 1 label**. To print another label, edit the text as needed and click the same button again.
+5. For 2–100 copies, enter the quantity and click **Print first label**. Leave it attached and inspect it. When the printer shows **Ready**, click **Print remaining N labels** or **Cancel** to return to editing. **Copies** resets to 1 after the run.
 
 **Keep the cap easy to read.** A short ID such as `007` leaves more room for larger text. Multiple lines, more than seven characters on one line or text below 6 pt can be hard to read. Check the printed result at actual size.
 
 ## Prepare an Excel batch
 
-Choose **Batch → Download Excel batch template** or [download the Excel template here](https://github.com/BRPollak/DYMOmite/raw/v1.0.2/public/DYMOmite-template.xlsx). Replace the example rows with your samples. Keep the worksheet named `Labels` and these headers in row 1.
+Choose **Batch → Download Excel batch template** or [download the Excel template here](https://github.com/BRPollak/DYMOmite/raw/v1.0.3/public/DYMOmite-template.xlsx). Replace the example rows with your samples. Keep the worksheet named `Labels` and these headers in row 1.
 
 | Line 1 | Line 2 | Line 3 | Cap 1 | Cap 2 | Cap 3 | Copies |
 | --- | --- | --- | --- | --- | --- | ---: |
@@ -93,10 +95,10 @@ Switching between **Single label** and **Batch** keeps your manual label and wor
 
 1. Choose **Review and print batch**. Without a workbook, set **Copies** for the manual label. It starts at 3 in Batch mode.
 2. For Excel, check **First label** and **Last label** in the [batch review](docs/images/review.png). These numbers count physical labels after expanding copies. In the example, labels 2–3 are the second `007` and the `008`. For a larger workbook the first review selects labels 1–100.
-3. Inspect the proofs, check the quantity and confirm. For one label, choose **Print 1 label**. Otherwise, choose **Print first label**. It prints the first label in the selected range and counts toward the total.
-4. Leave it attached and check the alignment. After the automatic printer check, confirm again and choose **Print remaining N labels**. Wait until the last label reaches the tear bar before tearing.
+3. Inspect the proofs, check the quantity and tick the box if needed. For one label, choose **Print 1 label**. Otherwise, choose **Print first label**. It prints the first label in the selected range and counts toward the total.
+4. Leave it attached and check the alignment. When the printer shows **Ready** again, choose **Print remaining N labels**. Wait until the last label reaches the tear bar before tearing.
 
-For workbooks over **100 labels**, choose **Next batch** to review up to 100 more unsubmitted labels. A run can end partway through the copies of a row. After the end of the workbook, the app offers earlier skipped ranges. Check each range before confirming. Closing or replacing the workbook clears this history.
+For workbooks over **100 labels**, choose **Next batch** to review up to 100 more unsubmitted labels. A run can end partway through the copies of a row. After the end of the workbook, the app offers earlier skipped ranges. Check each range before printing. Closing or replacing the workbook clears this history.
 
 ### Stop and resume
 
@@ -104,7 +106,7 @@ For workbooks over **100 labels**, choose **Next batch** to review up to 100 mor
 
 Choose **Abort printing** to finish the current label and skip the rest. Wait for **Printing stopped** or **Batch stopped** and let the strip reach the tear bar. **Finishing…** means the last label is already underway.
 
-Inspect the strip, then choose [**Review remaining N labels**](docs/images/stopped.png) to reopen the unsent range or copy count. Check it before confirming. If the final count is unknown, check which labels actually printed and choose the remaining range yourself. DYMOmite never resends a job automatically.
+Inspect the strip, then choose [**Review remaining N labels**](docs/images/stopped.png) to reopen the unsent range or copy count. Check it before printing. If the final count is unknown, check which labels actually printed and choose the remaining range yourself. DYMOmite never resends a job automatically.
 
 ## Adjust the roll settings
 
@@ -150,8 +152,8 @@ Single labels and batches share the applied settings. DYMOmite remembers the six
 
 | Problem | What to do |
 | --- | --- |
-| No printer, offline or busy | Check power and USB, connect only one 450 Turbo, and close other printing apps. Leave the review open while DYMOmite checks again. |
-| Empty roll or jam | Reload the labels or clear the feed path. Wait for **Ready** and confirm again. A fresh printer check clears the previous confirmation. |
+| No printer, offline or busy | Check power and USB, connect only one 450 Turbo, and close other printing apps. For a failed connection check in the editor, click Print again when the printer is ready. Print reviews recheck automatically. |
+| Empty roll or jam | Reload the labels or clear the feed path. Check the roll and wait for **Ready** before printing. The confirmation box stays checked. |
 | Clipped text or tiny lettering | Switch to **Auto**, move text to another line or shorten the description. Keep the sample ID intact. |
 | Import or printing blocked | Check the worksheet name, headers, empty rows, merged cells and copy counts. An empty row blocks the whole batch, even outside the selected range. |
 | Connection lost while printing | Check the strip before retrying. Some labels may already have printed. |

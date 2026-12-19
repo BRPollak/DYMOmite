@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Printer as PrinterIcon, TriangleAlert, X } from 'lucide-react'
 import { Footer } from '../Footer'
 import { stock } from '../layout'
@@ -27,9 +27,24 @@ export interface BatchStep {
 export interface ReviewProps {
   ticket?: string
   busy: boolean
+  rollConfirmed: boolean
+  onRollConfirmedChange: (confirmed: boolean) => void
   onSubmit: (proofs: Proof[], step?: BatchStep) => Promise<PrinterState | void>
   onClose: () => void
   device: ReactNode
+}
+
+interface ConfirmationProps extends Pick<ReviewProps, 'rollConfirmed' | 'onRollConfirmedChange'> {
+  disabled: boolean
+  describedBy: string
+}
+
+export function RollConfirmation({ rollConfirmed, onRollConfirmedChange, disabled, describedBy }: ConfirmationProps) {
+  return <label className="print-confirm">
+    <input type="checkbox" aria-describedby={describedBy} checked={rollConfirmed} disabled={disabled}
+      onChange={event => onRollConfirmedChange(event.target.checked)} />
+    <span>I’ve checked the label position and have enough labels for this session.</span>
+  </label>
 }
 
 interface DialogProps extends Omit<ReviewProps, 'onSubmit'> {
@@ -44,12 +59,11 @@ interface DialogProps extends Omit<ReviewProps, 'onSubmit'> {
 }
 
 export function Review({ title, action = 'Print 1 label', actions, ticket, busy, onSubmit, onClose, device,
-  proofs, index = 0, error, children }: DialogProps) {
+  rollConfirmed, onRollConfirmedChange, proofs, index = 0, error, children }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { dialog.current?.showModal() }, [])
-  const [approval, setApproval] = useState<{ proofs: Proof[]; ticket: string }>()
-  const approved = !!approval && approval.proofs === proofs && approval.ticket === ticket
   const proof = proofs?.[index]
+  const ready = !!ticket && !!proof && !busy
   return <dialog ref={dialog} className="modal panel print-modal" aria-labelledby="print-title"
     onCancel={event => { event.preventDefault(); if (!busy) onClose() }}>
     <div className="modal-head row">
@@ -74,11 +88,8 @@ export function Review({ title, action = 'Print 1 label', actions, ticket, busy,
               <TriangleAlert size={16} aria-hidden="true" />
               <span>After you tear off the strip, the first label is likely to be off-center. The rest are usually centered.</span>
             </p>
-            <label className="print-confirm">
-              <input type="checkbox" aria-describedby="print-alignment" checked={approved} disabled={!ticket || !proof || busy}
-                onChange={event => setApproval(event.target.checked && ticket && proofs ? { ticket, proofs } : undefined)} />
-              <span>I confirmed the label positioning is correct and label quantity is sufficient.</span>
-            </label>
+            <RollConfirmation describedBy="print-alignment" disabled={!ready}
+              rollConfirmed={rollConfirmed} onRollConfirmedChange={onRollConfirmedChange} />
           </>}
         </div>
       </div>
@@ -86,12 +97,8 @@ export function Review({ title, action = 'Print 1 label', actions, ticket, busy,
     <div className="modal-actions row">
       {actions ?? <>
         <button className="button secondary" disabled={busy} onClick={onClose}>Cancel</button>
-        <button className="button primary" disabled={busy || !approved || !proof}
-          onClick={() => {
-            if (!approved || !proofs || !proof) return
-            setApproval(undefined)
-            onSubmit(proofs)
-          }}>
+        <button className="button primary" disabled={!ready || !rollConfirmed}
+          onClick={() => { if (proofs) onSubmit(proofs) }}>
           <PrinterIcon size={17} />{action}
         </button>
       </>}

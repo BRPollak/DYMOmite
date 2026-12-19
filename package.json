@@ -1,7 +1,7 @@
 {
   "name": "dymomite",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -94,10 +94,10 @@
           ]
         }
       ],
-      "artifactName": "DYMOmite-v1.0.2-macOS-arm64.dmg"
+      "artifactName": "DYMOmite-v1.0.3-macOS-arm64.dmg"
     },
     "dmg": {
-      "title": "DYMOmite v1.0.2",
+      "title": "DYMOmite v1.0.3",
       "sign": false,
       "contents": [
         {

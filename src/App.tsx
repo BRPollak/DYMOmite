@@ -38,6 +38,7 @@ function Warnings({ issues, batch }: { issues: Issue[]; batch: boolean }) {
 
 export default function App() {
   const [batch, setBatch] = useState(false)
+  const [singleRun, setSingleRun] = useState(false)
   const [manual, setManual] = useState<Draft>({
     rows: [blank], styles: { tube: defaultStyle, cap: defaultStyle }, selected: 0, file: '',
   })
@@ -100,7 +101,7 @@ export default function App() {
           <button className="button secondary" aria-pressed={!batch} disabled={reading} onClick={() => setBatch(false)}>
             <Tag size={16} />Single label
           </button>
-          <button className="button secondary" aria-pressed={batch} disabled={reading} onClick={() => setBatch(true)}>
+          <button className="button secondary" aria-pressed={batch} disabled={reading || singleRun} onClick={() => setBatch(true)}>
             <Layers size={16} />Batch
           </button>
         </div>
@@ -124,6 +125,7 @@ export default function App() {
       </div>}
       <div className={'workspace' + (file ? ' has-batch' : '')}>
         <Editor key={file ? importId + '-' + selected : 'manual'}
+          locked={singleRun}
           row={active} styles={styles} layout={layouts[selected]} batch={!!file} showExamples={showExamples}
           onEdit={next => update({ rows: rows.map((row, i) => i === selected ? next : row) })}
           onStyle={(piece, change, mark) => {
@@ -137,7 +139,7 @@ export default function App() {
           {file && <Batch rows={rows} layouts={layouts} duplicates={duplicates} selected={selected} onSelect={index => update({ selected: index })}
             file={file} onClose={() => closeDialog.current?.showModal()} />}
           <Printer rows={rows} selected={selected} file={file} styles={styles} reading={reading} batch={batch}
-            importId={importId} />
+            importId={importId} singleRun={singleRun} onSingleRunChange={setSingleRun} />
         </div>
       </div>
       <Warnings issues={issuesFor(layouts[selected], rows[selected], duplicates)} batch={!!file} />

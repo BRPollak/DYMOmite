@@ -7,7 +7,10 @@ async page => {
   const dialog = page.getByRole('dialog', { name: 'Review test print' })
   const image = dialog.locator('image')
   const consent = dialog.getByRole('checkbox')
-  const send = button('Print 1 label')
+  const send = dialog.getByRole('button', { name: 'Print 1 label' })
+  const single = page.getByRole('region', { name: 'USB printer' })
+  const print = single.getByRole('button', { name: 'Print 1 label' })
+  const confirm = single.getByRole('checkbox')
   const status = dialog.getByRole('status')
   const verify = async () => {
     await status.filter({ hasText: 'Ready' }).waitFor({ timeout: 7000 })
@@ -57,6 +60,7 @@ async page => {
       await page.getByRole('textbox', { name, exact: true }).fill(text)
     }
     check(checks === 0 && await button('Test connection').isEnabled(), 'Optional check available in the editor')
+    check(!await confirm.isChecked() && await print.isDisabled(), 'Direct printing needs roll confirmation')
     await click('Test print')
     await dialog.waitFor({ timeout: 3000 })
     check(await dialog.getByRole('spinbutton', { name: 'Copies' }).count() === 0, 'Test prints stay at one copy')
@@ -76,17 +80,16 @@ async page => {
     check(checks === 1 && await send.isDisabled() && await consent.isDisabled(), 'Automatic paper-empty check')
     paperEmpty = false
     await verify()
-    check(checks === 2 && !await consent.isChecked(), 'Recover automatically without granting approval')
+    check(checks === 2 && !await consent.isChecked() && await send.isDisabled(), 'Require confirmation on first use')
     check(await status.innerText() === 'Ready', 'Readable printer status')
     check(!/pair|tube first|dpi|dots|guides|Andwin|\bmm\b/i.test(await dialog.innerText()), 'Concise test review')
     await page.screenshot({ path: 'output/playwright/andwin-proof.png' })
     await consent.check()
-    check(await send.isEnabled(), 'Review unlocks one test')
+    check(await send.isEnabled(), 'Confirmation enables printing')
     await click('Current label')
-    check(await send.isDisabled() && !await consent.isChecked(), 'Changing content revokes approval')
+    check(await send.isEnabled() && await consent.isChecked(), 'Changing test content keeps confirmation')
     const current = await pixels()
     check(JSON.stringify(sample) !== JSON.stringify(current), 'Current text replaces the sample')
-    await consent.check()
     await dialog.getByText('Adjust roll settings').click()
     const settings = page.getByRole('dialog', { name: 'Adjust roll settings' })
     const pitch = settings.getByRole('spinbutton', { name: 'Label spacing' })
@@ -98,7 +101,7 @@ async page => {
     await click('Use Mac template')
     check((await pixels(preview)).length === 33 * 600, 'Original template is still available')
     await click('Apply settings')
-    check(await send.isDisabled() && (await pixels()).length === 33 * 600, 'Changing settings revokes approval')
+    check(await send.isEnabled() && (await pixels()).length === 33 * 600, 'Changing settings updates the proof and keeps confirmation')
     await click('Adjust roll settings')
     await click('Restore defaults')
     await click('Apply settings')
@@ -126,6 +129,7 @@ async page => {
     check(await image.count() === 1, 'Proof with Unicode and mixed styles')
     await click('Cancel')
     await page.getByRole('spinbutton', { name: 'Cap point size' }).fill('24')
+    check(await print.isDisabled(), 'Block clipped labels in the editor')
     await click('Test print')
     await click('Current label')
     check(await send.isDisabled() && /clipped/.test(await dialog.innerText()), 'Reject overflow')
@@ -138,6 +142,7 @@ async page => {
     check(await image.count() === 1 && /below 6 pt/.test(await dialog.innerText()), 'Small cap only')
     await click('Cancel')
     await click('Clear cap text')
+    check(await print.isDisabled(), 'Block blank labels even with a confirmed roll')
     await click('Test print')
     await click('Current label')
     check(await image.count() === 0 && await send.isDisabled(), 'Reject blank label')
@@ -152,7 +157,7 @@ async page => {
     await verify()
     check(captures.length === 0, 'Editing, importing and proofing never submit labels')
     const ticket = 'fake-' + checks
-    await consent.check()
+    check(await consent.isChecked(), 'Keep confirmation after canceling and switching to Batch')
     await send.click()
     await dialog.waitFor({ state: 'hidden', timeout: 3000 })
     check(captures.length === 1 && captures[0].headers['x-dymo-ticket'] === ticket, 'Single mock submission')
@@ -161,9 +166,8 @@ async page => {
     check(await page.getByText(/Submitted one label/).isVisible(), 'Submitted state')
     await click('Test print')
     await verify()
-    check(await send.isDisabled() && ticket !== 'fake-' + checks, 'Fresh ticket and approval for a new print')
+    check(await send.isEnabled() && ticket !== 'fake-' + checks, 'Repeat a test with a fresh ticket and the same confirmation')
     loseReply = true
-    await consent.check()
     await send.click()
     await status.filter({ hasText: 'unknown' }).waitFor({ timeout: 2500 })
     check(captures.length === 2 && await send.isDisabled(), 'Never retry after an uncertain transfer')
@@ -171,48 +175,71 @@ async page => {
     loseReply = false
     await click('Single label')
     await field('Cap 1').fill('019')
-    await click('Review and print label')
-    const single = page.getByRole('dialog', { name: 'Review and print label' })
     const copies = single.getByRole('spinbutton', { name: 'Copies', exact: true })
-    const confirm = single.getByRole('checkbox')
     check(await copies.inputValue() === '1' && !await copies.evaluate(el => el === document.activeElement),
       'Start at one copy without focusing the quantity')
-    check(!/pair|tube first|dpi|dots|guides|Andwin|\bmm\b|calibration/i.test(await single.innerText()),
-      'Single label uses the edited content without test or roll details')
-    const edited = await pixels(single.locator('image'))
-    await single.getByText('Ready', { exact: true }).waitFor({ timeout: 3000 })
-    check(await single.getByRole('button', { name: 'Test connection' }).count() === 0, 'Single-label review checks automatically')
-    await confirm.check()
-    await send.click()
-    await single.waitFor({ state: 'hidden', timeout: 3000 })
-    check(captures.length === 3 && !captures[2].headers['x-dymo-pairs'] && captures[2].body.length === edited.length &&
-      edited.every((byte, i) => captures[2].body[i] === byte), 'Single label prints the exact edited preview once')
+    check(await print.isDisabled(), 'Inspect the strip after an uncertain job')
+    await click('I’ve checked the strip')
+    check(await confirm.isChecked() && await print.isEnabled(), 'Keep confirmation when returning to Single label')
+    const before = checks
+    await print.dblclick()
+    await single.getByText(/Submitted one label/).waitFor({ timeout: 3000 })
+    check(checks === before + 1 && captures.length === 3 && !await page.getByRole('dialog').isVisible(),
+      'One check and one direct submission on a double click, without a dialog')
 
-    await click('Review and print label')
-    await confirm.check()
+    await field('Cap 1').fill('020')
+    await print.click()
+    await single.getByText(/Submitted one label/).waitFor({ timeout: 3000 })
+    check(checks === before + 2 && captures.length === 4 && captures[3].headers['x-dymo-ticket'] === 'fake-' + checks &&
+      captures[3].body.some((byte, i) => byte !== captures[2].body[i]), 'Repeat with the new text and a fresh ticket')
+    // Independently compare those exact bytes with the optional current-label test proof.
+    await click('Test print')
+    await click('Current label')
+    const edited = await pixels()
+    await click('Cancel')
+    check(!captures[3].headers['x-dymo-pairs'] && captures[3].body.length === edited.length &&
+      edited.every((byte, i) => captures[3].body[i] === byte), 'Single label prints the exact edited proof')
+
     await copies.click()
     await page.keyboard.type('2')
-    await single.locator('image').waitFor()
-    check(await copies.inputValue() === '2' && !await confirm.isChecked() && await button('Print first label').isDisabled(),
-      'Click and type to replace the default and clear confirmation')
+    await single.locator('button.primary:enabled').waitFor({ timeout: 3000 })
+    check(await copies.inputValue() === '2' && await confirm.isChecked() && await button('Print first label').isEnabled(),
+      'Replacing the default quantity keeps confirmation')
     for (const value of ['', '-1', '0', '1.5', '101']) {
       await copies.fill(value)
-      check(await confirm.isDisabled() && await single.getByRole('alert').filter({ hasText: /1 to 100/ }).isVisible(),
+      check(await confirm.isDisabled() && await button('Print first label').isDisabled() &&
+        await single.getByRole('alert').filter({ hasText: /1 to 100/ }).isVisible(),
         'Block invalid single-label copies ' + value)
     }
     await copies.fill('2')
-    await confirm.check()
     await click('Print first label')
-    await button('Print remaining 1 label').waitFor()
-    check(await copies.isDisabled() && !await confirm.isChecked() && captures.length === 4, 'Check the first of two copies')
-    await confirm.check()
+    await single.getByText('Ready', { exact: true }).waitFor({ timeout: 3000 })
+    check(!await copies.isVisible() && await confirm.isChecked() && captures.length === 5 &&
+      !await page.getByRole('dialog').isVisible() && await page.locator('.editor[inert]').isVisible(),
+      'Pause inline after the first of two copies and lock the editor')
     await click('Print remaining 1 label')
-    await single.waitFor({ state: 'hidden', timeout: 3000 })
-    check(captures.length === 5 && captures.slice(3).every(({ headers, body }) =>
+    await single.getByText(/Submitted all 2 labels/).waitFor({ timeout: 3000 })
+    check(captures.length === 6 && captures.slice(4).every(({ headers, body }) =>
       headers['x-dymo-pairs'] === '1' && body.length === edited.length && edited.every((byte, i) => body[i] === byte)),
       'Both copies match the edited preview')
-    await click('Review and print label')
-    check(await copies.inputValue() === '1' && !await confirm.isChecked(), 'A fresh review resets copies and confirmation')
+    check(await copies.inputValue() === '1' && await confirm.isChecked(), 'Finishing resets only the copies')
+    loseReply = true
+    await print.click()
+    await single.getByText(/unknown/).waitFor({ timeout: 3000 })
+    check(captures.length === 7 && await print.isDisabled(), 'Never retry an uncertain direct print')
+    await click('I’ve checked the strip')
+    loseReply = false
+    await confirm.uncheck()
+    check(await print.isDisabled(), 'Manually clearing confirmation blocks printing')
+    await click('Test print')
+    await verify()
+    check(!await consent.isChecked() && await send.isDisabled(), 'Clearing confirmation applies to all modes')
+    await consent.check()
+    await click('Cancel')
+    await page.reload()
+    await click('Test print')
+    await verify()
+    check(!await consent.isChecked() && await send.isDisabled(), 'A new app instance requires confirmation again')
     await click('Cancel')
     return { result: 'PASS', mockChecks: checks, mockSubmissions: captures.length, rasterBytesCompared: row.length }
   } finally {

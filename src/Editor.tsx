@@ -63,6 +63,7 @@ function Format({ name, style, layout, pressed, onToggle, onStyle }: FormatProps
 }
 
 interface EditorProps {
+  locked: boolean
   row: LabelRow
   styles: Styles
   layout: Record<Piece, PieceLayout>
@@ -72,14 +73,14 @@ interface EditorProps {
   showExamples: boolean
 }
 
-export function Editor({ row, styles, layout, onEdit, onStyle, batch, showExamples }: EditorProps) {
+export function Editor({ row, styles, layout, onEdit, onStyle, batch, showExamples, locked }: EditorProps) {
   const [selection, setSelection] = useState<SelectionRange>()
   useEffect(() => {
     const update = () => setSelection(selectedText())
     document.addEventListener('selectionchange', update)
     return () => document.removeEventListener('selectionchange', update)
   }, [])
-  return <aside className="panel editor" aria-label="Label editor">
+  return <aside className="panel editor" aria-label="Label editor" inert={locked}>
     {batch && <div className="editing" title={batchHint}>
       <strong>Editing row {row.row} · {row.copies} {row.copies === 1 ? 'copy' : 'copies'}</strong>
       <span>{batchHint}</span>

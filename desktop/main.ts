@@ -49,7 +49,7 @@ async function launch() {
     if (!local.printing()) return
     event.preventDefault()
     void dialog.showMessageBox(screen, { type: 'info', message: 'Printing is still in progress.',
-      detail: 'Wait for the result or use Abort printing in the review before quitting.' })
+      detail: 'Wait for the result or use Abort printing before quitting.' })
   })
   screen.on('closed', () => { window = undefined })
   screen.webContents.on('will-prevent-unload', event => {

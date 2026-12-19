@@ -11,8 +11,8 @@ export interface PrinterState {
 }
 
 const unavailable = 'USB check unavailable. Reconnect the printer. If the problem continues, quit and reopen DYMOmite.'
-const uncertain = 'Print outcome unknown. Check the output before reopening the review.'
-const batchUncertain = 'Batch outcome unknown. Check which labels printed before reopening the review.'
+const uncertain = 'Print outcome unknown. Check the output before printing again.'
+const batchUncertain = 'Batch outcome unknown. Check which labels printed before printing again.'
 
 interface PrintRequest {
   ticket: string

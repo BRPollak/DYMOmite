@@ -7,10 +7,6 @@ async page => {
   const field = name => page.getByRole('textbox', { name, exact: true })
   const dialog = page.getByRole('dialog')
   const checkbox = dialog.getByRole('checkbox')
-  const checked = async name => {
-    await checkbox.check({ timeout: 4000 })
-    await click(name)
-  }
   const load = name => page.locator('input[type=file]').setInputFiles('tests/fixtures/' + name + '.xlsx')
   let checks = 0, loseReply = false, paperEmpty = false
   const captures = []
@@ -29,7 +25,6 @@ async page => {
     for (const [name, n] of [['First label', first], ['Last label', last]]) {
       check(await dialog.getByRole('spinbutton', { name }).inputValue() === String(n), 'Unexpected ' + name)
     }
-    check(!await checkbox.isChecked(), 'No approval carried forward')
   }
   const canQuit = () => page.evaluate(() => window.dispatchEvent(new Event('beforeunload', { cancelable: true })))
   await page.route('**/api/dymo/**', route)
@@ -43,11 +38,16 @@ async page => {
     await status.filter({ hasText: /^Ready$/ }).waitFor({ timeout: 3000 })
     check(checks === 1 && captures.length === 0 && !await dialog.isVisible(), 'Status only in single mode')
     paperEmpty = true
-    await click('Review and print label')
-    await dialog.getByText(/Out of labels/).waitFor({ timeout: 3000 })
-    check(checks === 2 && await checkbox.isDisabled() && !await dialog.locator('image').count(),
-      'Fresh review checks again and placeholders never generate a proof')
-    await click('Cancel')
+    const confirm = mainPrinter.getByRole('checkbox')
+    check(await confirm.isDisabled() && await button('Print 1 label').isDisabled(), 'Placeholders cannot print')
+    await field('Cap 1').fill('123')
+    await confirm.check()
+    await click('Print 1 label')
+    await status.filter({ hasText: /Out of labels/ }).waitFor({ timeout: 3000 })
+    check(checks === 2 && captures.length === 0 && !await dialog.isVisible(),
+      'Direct print checks independently and does not send on an empty roll')
+    await confirm.uncheck()
+    await click('Clear cap text')
     await click('Batch')
     await click('Test connection')
     await status.filter({ hasText: /Out of labels/ }).waitFor({ timeout: 3000 })
@@ -93,7 +93,8 @@ async page => {
     const warning = await dialog.innerText()
     check(/hidden row/i.test(warning) && /formula/i.test(warning) && /duplicate cap/i.test(warning), 'Workbook warnings')
     check(await button('Import batch').isDisabled(), 'Explicit confirmation for hidden rows and formulas')
-    await checked('Import batch')
+    await checkbox.check({ timeout: 4000 })
+    await click('Import batch')
     await click('Test connection')
     await status.filter({ hasText: /^Ready$/ }).waitFor({ timeout: 3000 })
     check(!captures.length, 'Status only with imported workbook')
@@ -114,14 +115,19 @@ async page => {
       await click(first === 1 ? 'Review and print batch' : 'Next batch')
       await range(first, Math.min(first + 99, 201))
       check(before === captures.length, 'Opening a review cannot submit')
+      if (first === 1) {
+        check(!await checkbox.isChecked() && await button('Print first label').isDisabled(),
+          'Acknowledging import warnings does not confirm the roll')
+        await checkbox.check({ timeout: 4000 })
+      } else check(await checkbox.isChecked(), 'Keep confirmation for the next range')
       if (first === 101) {
         check((await dialog.locator('option:checked').innerText()).includes('Copy 2/3'), 'Resume within a row')
       }
       if (first < 201) {
-        await checked('Print first label')
+        await click('Print first label')
         await button('Print remaining 99 labels').waitFor({ timeout: 4000 })
-        await checked('Print remaining 99 labels')
-      } else await checked('Print 1 label')
+        await click('Print remaining 99 labels')
+      } else await click('Print 1 label')
       await dialog.waitFor({ state: 'hidden', timeout: 4000 })
     }
     check(captures.join() === '1,99,1,99,1', 'Exact physical counts')
@@ -133,10 +139,11 @@ async page => {
     await click('Replace batch')
     await click('Review and print batch')
     await range(1, 100)
-    await checked('Print first label')
+    check(await checkbox.isChecked(), 'Keep confirmation after replacing a workbook')
+    await click('Print first label')
     await button('Print remaining 99 labels').waitFor()
     loseReply = true
-    await checked('Print remaining 99 labels')
+    await click('Print remaining 99 labels')
     await click('Close')
     check(!await button('Next batch').isVisible(), 'No automatic suggestion for an uncertain job')
     await click('Review and print batch')

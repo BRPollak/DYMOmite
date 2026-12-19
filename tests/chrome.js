@@ -25,7 +25,8 @@ async page => {
   async function checkMode(batch) {
     equal(await button('Single label').getAttribute('aria-pressed'), String(!batch), 'Single label mode')
     equal(await button('Batch').getAttribute('aria-pressed'), String(batch), 'Batch mode')
-    equal(await button('Review and print label').isVisible(), !batch, 'Single review only in single mode')
+    equal(await button('Print 1 label').isVisible(), !batch, 'Direct print only in single mode')
+    equal(await page.getByRole('checkbox').isVisible(), !batch, 'Inline roll confirmation only in single mode')
     equal(await button('Review and print batch').isVisible(), batch, 'Batch review only in batch mode')
     equal(await button('Import Excel').isVisible(), batch, 'Import only in batch mode')
     equal(await template.isVisible(), batch, 'Template only in batch mode')
@@ -74,7 +75,7 @@ async page => {
     await field(name).fill('')
     equal(await svg.locator('text').allTextContents(), examples, 'Clear restores gray examples')
   }
-  check(await page.getByText('v1.0.2', { exact: true }).isVisible(), 'Version visible')
+  check(await page.getByText('v1.0.3', { exact: true }).isVisible(), 'Version visible')
   const example = async () => {
     for (const [name, text] of Object.entries({ 'Line 1': 'pBRP007', 'Line 2': 'Prep A', 'Line 3': 'BRP', 'Cap 1': '007' })) {
       await page.getByRole('textbox', { name, exact: true }).fill(text)

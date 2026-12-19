@@ -9,6 +9,7 @@
   line-height: 1.5;
 }
 .print-tip svg { color: var(--active); }
+.print-panel:has(.single-print .batch-progress) .print-tip { display: none; }
 .next-batch { margin-left: auto; white-space: nowrap; color: var(--active); font-weight: 620; }
 .printer-panel { padding: 17px var(--padding); gap: 12px; flex-wrap: wrap; }
 .printer-panel > svg { color: var(--orange); }
@@ -99,19 +100,33 @@
 .roll-presets button:first-child { color: var(--active); }
 .roll-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
 .roll-fields label { font-size: 12px; font-weight: 520; }
-.roll-fields input { width: 100%; border: 1px solid var(--control); border-radius: 6px; padding: 7px; margin-top: 3px; }
-.roll-fields input:focus-visible { border-color: var(--orange); }
+.roll-fields input, .single-copies input { border: 1px solid var(--control); border-radius: 6px; padding: 7px; }
+.roll-fields input { width: 100%; margin-top: 3px; }
+.roll-fields input:focus-visible, .single-copies input:focus-visible { border-color: var(--orange); }
 .roll-fields input:disabled { background: #f4f6f8; color: #475465; }
-.single-copies span { float: right; color: var(--muted); font-weight: 400; }
-.single-copies input { appearance: textfield; }
-.single-copies input::-webkit-inner-spin-button { appearance: none; }
-.print-confirm { display: flex; align-items: start; gap: 8px; margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--stroke); cursor: pointer; }
+.print-confirm { display: flex; align-items: start; gap: 8px; cursor: pointer; }
+.print-modal .print-confirm { margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--stroke); }
 .print-confirm input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--orange); }
 .print-confirm input:focus-visible { outline: 2px solid var(--orange); }
+.single-print {
+  border-top: 1px solid var(--stroke);
+  padding: 16px var(--padding);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.single-actions { gap: 14px; justify-content: flex-end; flex-wrap: wrap; }
+.single-actions .print-confirm { flex: 1 1 220px; text-wrap: balance; }
+.single-actions .button { height: 38px; font-size: 13px; }
+.single-copies { display: flex; align-items: center; gap: 8px; font-weight: 550; }
+.single-copies input { width: 64px; height: 38px; text-align: center; font-size: 14px; }
+.single-print .batch-progress, .single-print .batch-step, .single-print > p { margin: 0 0 10px; }
+.check-strip { margin: 0 var(--padding) 10px; color: var(--active); }
+.editor[inert] { opacity: .65; }
 .print-modal .modal-actions { border-top: 1px solid var(--stroke); padding-top: 17px; flex-wrap: wrap; }
 @container workspace (max-height: 620px) {
   .print-tip { padding-block: 7px; font-size: 12px; line-height: 1.35; }
   .printer-panel { padding-block: 10px; gap: 7px; }
+  .single-print { padding-block: 10px; }
 }
 @container (max-width: 730px) {
   .printer-panel > svg { display: none; }
@@ -119,6 +134,14 @@
   .printer-actions { width: 100%; }
   .printer-actions button { flex: 1; padding-inline: 8px; }
   .printer-panel { gap: 8px; }
+}
+@container (min-width: 496px) {
+  .printer-panel:has(+ .single-print) .printer-actions { width: auto; }
+}
+@container (max-width: 575px) {
+  .single-actions { gap: 10px; }
+  .single-actions .print-confirm { flex-basis: 100%; }
+  .single-actions .button { flex: 1; padding-inline: 8px; }
 }
 @container (max-width: 455px) {
   .printer-actions { gap: 5px; }
@@ -128,7 +151,10 @@
 @container workspace (max-height: 520px) {
   .printer-panel { padding-block: 6px; gap: 5px; }
   .printer-info span { margin-top: 1px; }
-  .printer-actions button { height: 33px; }
+  .printer-actions button, .single-actions .button, .single-copies input { height: 33px; }
+  .single-print { padding-block: 7px; font-size: 12px; }
+  .single-actions { gap: 6px 10px; }
+  .single-print .batch-step { padding: 5px 8px; }
 }
 @container workspace (max-height: 420px) {
   .print-tip { padding-block: 4px; }
@@ -141,15 +167,15 @@
   .stock-name { margin-bottom: 6px; }
   .print-options > p:not(.warning) { margin-top: 3px; }
   .proof-picker, .batch-progress { margin-block: 8px; }
-  .batch-step, .print-confirm, .print-modal .warning { margin-top: 8px; padding-block: 7px; }
-  .print-confirm { padding-bottom: 0; }
+  .batch-step, .print-modal .print-confirm, .print-modal .warning { margin-top: 8px; padding-block: 7px; }
+  .print-modal .print-confirm { padding-bottom: 0; }
   .print-modal .modal-actions { padding-block: 10px; }
   .print-modal .app-footer { padding-block: 4px; }
 }
 @media (min-width: 541px) and (max-height: 640px) {
   .print-modal .modal-head { padding-top: 10px; }
   .print-content { padding-block: 8px; line-height: 1.32; }
-  .print-modal .warning, .batch-step, .print-confirm { line-height: 1.32; padding-block: 5px; margin-top: 5px; }
+  .print-modal .warning, .batch-step, .print-modal .print-confirm { line-height: 1.32; padding-block: 5px; margin-top: 5px; }
   .proof-picker, .batch-progress, .roll-fields { margin-block: 5px; }
   .roll-fields input { padding-block: 5px; }
   .print-modal .modal-actions { padding-block: 7px; }

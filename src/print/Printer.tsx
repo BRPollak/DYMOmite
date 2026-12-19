@@ -12,9 +12,8 @@ import { andwinRoll, macRoll, type Roll } from './stock'
 import './print.css'
 
 const model = 'DYMO LabelWriter 450 Turbo'
-const labelTitle = 'Review and print label'
 const batchTitle = 'Review and print batch'
-type ReviewMode = 'test' | 'single' | 'batch'
+type ReviewMode = 'test' | 'batch'
 const measurements: [keyof Roll, string][] = [
   ['width', 'Backing width'], ['pitch', 'Label spacing'],
   ['tubeX', 'Tube X'], ['tubeY', 'Tube Y'], ['capX', 'Cap X'], ['capY', 'Cap Y'],
@@ -28,9 +27,12 @@ interface PrinterProps {
   reading: boolean
   batch: boolean
   importId: number
+  singleRun: boolean
+  onSingleRunChange: (active: boolean) => void
 }
 
-export function Printer({ rows, selected, file, styles, reading, batch, importId }: PrinterProps) {
+export function Printer({ rows, selected, file, styles, reading, batch, importId,
+  singleRun, onSingleRunChange }: PrinterProps) {
   const [printer, setPrinter] = useState<PrinterState | null>(null)
   const [connection, setConnection] = useState<Pick<PrinterState, 'text' | 'tone'> | null>(null)
   const [checking, setChecking] = useState(false)
@@ -38,6 +40,8 @@ export function Printer({ rows, selected, file, styles, reading, batch, importId
   const pending = useRef(false)
   const [review, setReview] = useState<ReviewMode | null>(null)
   const [roll, setRoll] = useState(loadRoll)
+  // Shared by all print controls for this app instance, never saved with the roll.
+  const [rollConfirmed, setRollConfirmed] = useState(false)
   // A null history indicates an uncertain USB result. Never guess which
   // labels are safe to send after a lost reply.
   const [sent, setSent] = useState<LabelRange[] | null>([])
@@ -52,15 +56,15 @@ export function Printer({ rows, selected, file, styles, reading, batch, importId
   const blocked = reading || busy || checking || !!issue
   const stopped = printer?.stoppedAt !== undefined
   const stoppedText = batch ? 'Batch stopped' : 'Printing stopped'
-  const autoCheck = !!review && !busy && !printer?.uncertain && !stopped
+  const autoCheck = (!!review || singleRun) && !busy && !printer?.uncertain && !stopped
 
   // A manual check is a short-lived status display. Discard its ticket so
-  // the next review always checks again before allowing confirmation.
+  // each print or review checks again.
   async function testConnection() {
-    if (checking || busy || review) return
+    if (checking || busy || review || singleRun) return
     setChecking(true)
     setConnection(null)
-    setPrinter(current => current?.tone === 'ok' ? null : current)
+    setPrinter(current => current?.uncertain || current?.stoppedAt !== undefined ? current : null)
     try {
       const { text, tone } = await requestPrinter()
       setConnection({ text, tone })
@@ -81,8 +85,7 @@ export function Printer({ rows, selected, file, styles, reading, batch, importId
     setReview(mode)
   }
 
-  // Only status requests repeat. A stopped or uncertain job needs an
-  // explicit new review, and a new ticket always clears approval.
+  // Only status requests repeat, in a dialog or while inspecting the first copy.
   useEffect(() => {
     if (!autoCheck) return
     let cancelled = false
@@ -110,14 +113,31 @@ export function Printer({ rows, selected, file, styles, reading, batch, importId
   }, [autoCheck, printer])
 
   async function run(proofs: Proof[], step?: BatchStep) {
-    if (pending.current || !printer?.ticket || blocked) return
+    if (pending.current || !rollConfirmed || blocked || printer?.uncertain || stopped) return
+    const direct = !batch && !review && !singleRun
     pending.current = true
     setBusy(true)
     try {
+      // No background polling while editing. One click checks the printer
+      // and sends the current proof only if that check succeeds.
+      let ticket = printer?.ticket
+      if (direct) {
+        onSingleRunChange(true)
+        setConnection(null)
+        setPrinter({ text: 'Checking printer…' })
+        const checked = await requestPrinter()
+        if (!checked.ticket) {
+          setPrinter(checked)
+          onSingleRunChange(false)
+          return
+        }
+        ticket = checked.ticket
+      }
+      if (!ticket) return
       setPrinter({ text: step?.onProgress ? (batch ? 'Printing batch…' : 'Printing copies…') : 'Sending ' + pairCount(proofs.length) + '…' })
       // Multiple copies use the batch protocol for both the first label and the rest.
       const result = await requestPrinter({
-        proofs, batch: review === 'batch' || !!step, ticket: printer.ticket, onProgress: step?.onProgress,
+        proofs, batch: review === 'batch' || !!step, ticket, onProgress: step?.onProgress,
       })
       if (result.tone === 'ok' && step?.onFirstSent) {
         step.onFirstSent()
@@ -132,6 +152,7 @@ export function Printer({ rows, selected, file, styles, reading, batch, importId
             ' labels submitted. Check the strip before printing again.' })
         } else setPrinter(result)
         if (result.tone === 'ok') setReview(null)
+        if (direct || (singleRun && result.tone === 'ok')) onSingleRunChange(false)
       }
       return result
     } finally {
@@ -147,17 +168,25 @@ export function Printer({ rows, selected, file, styles, reading, batch, importId
     {connection && (stopped || printer?.uncertain) && <span className="caution">{printer.text}</span>}
   </div>
 
+  const checkStrip = !batch && !singleRun && (stopped || printer?.uncertain)
+
+  function resetRun() {
+    onSingleRunChange(false)
+    setPrinter(null)
+  }
+
   const shared: ReviewProps = {
     ticket: printer?.ticket, busy, onSubmit: run,
+    rollConfirmed, onRollConfirmedChange: setRollConfirmed,
     onClose: () => {
       setReview(null)
-      if (!stopped && !printer?.uncertain) setPrinter(null)
+      if (singleRun || (!stopped && !printer?.uncertain)) resetRun()
     },
     device: status(stopped ? stoppedText : !printer ? 'Checking printer…' :
       autoCheck && !printer.ticket ? printer.text + ' Rechecking automatically…' : printer.text),
   }
   return <div className="panel print-panel">
-    <div className="print-tip row">
+    <div className="print-tip row" id="print-tip">
       <Info size={17} />
       {large && sent === null ? <p><strong>Final count unknown.</strong> Inspect the strip and choose a range manually.</p>
         : large && !next ? <p><strong>No ranges left.</strong> Choose a range manually to reprint.</p>
@@ -168,28 +197,31 @@ export function Printer({ rows, selected, file, styles, reading, batch, importId
           </button>
         </> : <p><strong>Print a test label first.</strong> It may be off-center. Leave it attached to keep the next labels aligned.</p>}
     </div>
-    <section className="printer-panel row" aria-label="USB printer">
-      <PrinterIcon size={21} />
-      {status(checking ? 'Checking printer…' : connection?.text ?? printer?.text,
-        connection?.tone ?? printer?.tone)}
-      <div className="row printer-actions">
-        <button className="button secondary" disabled={checking || busy || !!review}
-          onClick={testConnection}>Test connection</button>
-        <button className="button secondary" disabled={blocked} onClick={() => openReview('test')}>
-          Test print
-        </button>
-        <button className="button primary" disabled={blocked} onClick={() => openReview(batch ? 'batch' : 'single')}>
-          {batch ? batchTitle : labelTitle} <ChevronRight size={15} />
-        </button>
+    <section aria-label="USB printer">
+      <div className="printer-panel row">
+        <PrinterIcon size={21} />
+        {singleRun ? shared.device : status(checking ? 'Checking printer…' : connection?.text ?? printer?.text,
+          connection?.tone ?? printer?.tone)}
+        <div className="row printer-actions">
+          <button className="button secondary" disabled={checking || busy || !!review || singleRun}
+            onClick={testConnection}>Test connection</button>
+          <button className="button secondary" disabled={blocked || singleRun} onClick={() => openReview('test')}>
+            Test print
+          </button>
+          {batch && <button className="button primary" disabled={blocked} onClick={() => openReview('batch')}>
+            {batchTitle} <ChevronRight size={15} />
+          </button>}
+        </div>
       </div>
+      {checkStrip && <button className="link-button check-strip" onClick={resetRun}>I’ve checked the strip</button>}
+      {(!batch || review === 'batch') && <BatchReview {...shared} single={!batch}
+        busy={blocked || !!checkStrip || review === 'test'} title={batchTitle} rows={rows} file={file} styles={styles}
+        initialRange={next} manualRange={large && !next}
+        onTransfer={range => setSent(previous => range && previous ? [...previous, range] : null)}
+        roll={roll} onResume={resetRun} />}
     </section>
     {review === 'test' && <TestReview {...shared} row={rows[selected]}
       workbook={!!file} styles={styles} roll={roll} onRoll={setRoll} />}
-    {(review === 'single' || review === 'batch') && <BatchReview {...shared} single={review === 'single'}
-      title={review === 'single' ? labelTitle : batchTitle} rows={rows} file={file} styles={styles}
-      initialRange={next} manualRange={large && !next}
-      onTransfer={range => setSent(previous => range && previous ? [...previous, range] : null)}
-      roll={roll} onResume={() => setPrinter(null)} />}
   </div>
 }
 
